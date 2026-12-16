@@ -20,3 +20,16 @@
 @keyframes modalFade{from{opacity:0}to{opacity:1}}
 @keyframes modalPop{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:650px){.genreModal{padding:25px 19px}.genreModal .taglist{gap:7px}.genreModal .taglist button{padding:10px 11px}}
+
+
+/* Live subgenre catalog audit */
+.genreAuditBar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:24px 0;padding:18px 20px;border:1px solid var(--line,#29313b);border-radius:16px;background:rgba(255,255,255,.025)}
+.genreAuditBar>div{display:grid;gap:6px}.genreAuditBar small{max-width:620px;color:var(--muted,#929aa6);line-height:1.5}
+.genreAuditBar button{flex-shrink:0;border:0;border-radius:10px;padding:12px 16px;background:var(--accent,#b8f36b);color:#101510;font-weight:700;cursor:pointer}
+.genreAuditBar button:disabled{opacity:.55;cursor:wait}
+.genreAuditResults{margin:0 0 24px;padding:18px;border:1px solid var(--line,#29313b);border-radius:16px;background:rgba(255,255,255,.02)}
+.auditSummary{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}.auditSummary span{color:var(--muted,#929aa6);font-size:13px}
+.auditGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px}
+.auditRow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px}
+.auditRow b{font-size:12px;white-space:nowrap}.auditRow b.found{color:#8edb8b}.auditRow b.empty{color:#f0bb70}.auditRow b.error{color:#ef8585}
+@media(max-width:700px){.genreAuditBar{align-items:stretch;flex-direction:column}.genreAuditBar button{width:100%}.auditGrid{grid-template-columns:1fr}}
