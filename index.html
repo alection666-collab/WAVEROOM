@@ -1,1 +1,51 @@
-<!doctype html><html lang="ru"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="theme-color" content="#090b10"/><meta name="description" content="WAVEROOM — профессиональное музыкальное пространство."/><title>WAVEROOM — Music without limits</title></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#090b10" />
+    <meta name="description" content="WAVEROOM — профессиональное музыкальное пространство." />
+    <title>WAVEROOM — Music without limits</title>
+    <style>
+      html,body{margin:0;min-height:100%;background:#090b10;color:#eef0f6;font-family:Arial,sans-serif}
+      #boot-status{position:fixed;left:16px;right:16px;bottom:18px;padding:12px 14px;border:1px solid #39334e;border-radius:10px;background:#171625;color:#c9c2df;font-size:13px;z-index:9999}
+      #boot-status.error{color:#ffd0d8;border-color:#80505b}
+    </style>
+  </head>
+  <body>
+    <div id="root"><div id="boot-status">WAVEROOM запускается…</div></div>
+    <script>
+      (function () {
+        var timer = setTimeout(function () {
+          var root = document.getElementById('root');
+          if (root && root.querySelector('#boot-status')) {
+            var status = root.querySelector('#boot-status');
+            status.className = 'error';
+            status.textContent = 'Приложение не запустилось. Проверь подключение к интернету и обнови страницу. Если ошибка повторится, пришли скриншот этого сообщения.';
+          }
+        }, 12000);
+        window.addEventListener('error', function (event) {
+          var target = event.target;
+          if (target && (target.src || target.href)) {
+            var root = document.getElementById('root');
+            if (root && root.querySelector('#boot-status')) {
+              var status = root.querySelector('#boot-status');
+              status.className = 'error';
+              status.textContent = 'Не удалось загрузить файл приложения: ' + (target.src || target.href);
+            }
+          }
+        }, true);
+        window.addEventListener('unhandledrejection', function (event) {
+          var root = document.getElementById('root');
+          if (root && root.querySelector('#boot-status')) {
+            var status = root.querySelector('#boot-status');
+            status.className = 'error';
+            status.textContent = 'Ошибка запуска приложения: ' + String(event.reason || 'неизвестная ошибка');
+          }
+        });
+        window.__waveroomBootTimer = timer;
+      })();
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
