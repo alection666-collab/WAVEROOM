@@ -106,21 +106,31 @@ const GENRE_TERMS:Record<string,string[]>={
 };
 const normTag=(value:string)=>value.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
 async function findStationsByGenre(term:string):Promise<Station[]>{
- const aliases=GENRE_TERMS[term]||[term.toLowerCase()];
- const settled=await Promise.allSettled(aliases.map(tag=>fetchStationSearch({tag})));
+ const aliases=(GENRE_TERMS[term]||[term.toLowerCase()]).map(normTag).filter(Boolean);
+ // IMPORTANT: Radio Browser's normal tag search is substring-based. Use tagExact
+ // so "rock" cannot pull "hard rock", "minimal" cannot pull "minimal techno", etc.
+ const requests:Promise<Station[]>[]=aliases.map(tag=>fetchStationSearch({tag,tagExact:'true'}));
+ // Some Atmospheric DnB stations are tagged with two separate exact tags.
+ if(term==='Atmospheric DnB'){
+  requests.push(
+   fetchStationSearch({tagList:'atmospheric,drum and bass'}),
+   fetchStationSearch({tagList:'intelligent,drum and bass'}),
+   fetchStationSearch({tagList:'ambient,drum and bass'}),
+   fetchStationSearch({tagList:'atmospheric,dnb'}),
+   fetchStationSearch({tagList:'intelligent,dnb'})
+  );
+ }
+ const settled=await Promise.allSettled(requests);
  const successful=settled.filter((r):r is PromiseFulfilledResult<Station[]>=>r.status==='fulfilled');
  if(!successful.length)throw new Error('Radio Browser API недоступен');
  const candidates=uniqueStations(successful.map(r=>r.value));
- const accepted=aliases.map(normTag).filter(Boolean);
- // Radio Browser tag search is substring-based; retain only stations whose own tags
- // explicitly identify the requested style, not stations returned by a loose match.
  return candidates.filter(station=>{
-  const tags=(station.tags||'').split(',').map(normTag);
-  const directMatch=tags.some(tag=>accepted.some(alias=>tag===alias||tag.includes(alias)));
-  // Atmospheric DnB is often catalogued as separate tags: "atmospheric" + "drum and bass".
+  const tags=(station.tags||'').split(',').map(normTag).filter(Boolean);
+  // Only an exact, complete tag is accepted. Substring matches are intentionally forbidden.
+  const directMatch=tags.some(tag=>aliases.includes(tag));
   const atmosphericDnbMatch=term==='Atmospheric DnB'
-   && tags.some(tag=>['atmospheric','intelligent','intelligent dnb','atmospheric dnb','atmospheric drum and bass','ambient drum and bass'].some(alias=>tag===alias||tag.includes(alias)))
-   && tags.some(tag=>['drum and bass','drum n bass','dnb','drum bass'].some(alias=>tag===alias||tag.includes(alias)));
+   && tags.some(tag=>['atmospheric','intelligent','ambient','intelligent dnb','atmospheric dnb','atmospheric drum and bass','ambient drum and bass'].includes(tag))
+   && tags.some(tag=>['drum and bass','drum n bass','dnb','drum bass'].includes(tag));
   return directMatch||atmosphericDnbMatch;
  }).slice(0,100);
 }
