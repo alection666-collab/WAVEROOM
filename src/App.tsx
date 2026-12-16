@@ -113,7 +113,7 @@ async function findStationsByGenre(term:string):Promise<Station[]>{
  // explicitly identify the requested style, not stations returned by a loose match.
  return candidates.filter(station=>{
   const tags=(station.tags||'').split(',').map(normTag);
-  return tags.some(tag=>accepted.some(alias=>tag===alias||tag.includes(alias)||alias.includes(tag)&&tag.length>3));
+  return tags.some(tag=>accepted.some(alias=>tag===alias||tag.includes(alias)));
  }).slice(0,100);
 }
 const genres:Genre[]=[
