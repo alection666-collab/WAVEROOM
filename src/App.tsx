@@ -116,15 +116,6 @@ async function findStationsByGenre(term:string):Promise<Station[]>{
   return tags.some(tag=>accepted.some(alias=>tag===alias||tag.includes(alias)||alias.includes(tag)&&tag.length>3));
  }).slice(0,100);
 }
-async function loadGenreStations(term:string){
- setLoading(true);setError('');
- try{
-  const results=await findStationsByGenre(term);
-  setStations(results);setSection('Радио');setCountry('Все страны');setMinBitrate(0);
-  if(!results.length)setError('В каталоге Radio Browser пока нет станций с подтверждённым тегом «'+term+'».');
- }catch{setError('Не удалось загрузить станции этого жанра.');}
- finally{setLoading(false);}
-}
 const genres:Genre[]=[
 {name:'Drum & Bass',sub:'Liquid • Neurofunk • Jungle',tag:'drum and bass',detail:['Liquid Funk','Neurofunk','Jungle','Jump Up','Dancefloor','Atmospheric DnB']},
 {name:'House',sub:'Deep • Afro • Tech • Progressive',tag:'house',detail:['Deep House','Afro House','Tech House','Progressive House','Minimal House','Soulful House']},
@@ -150,6 +141,15 @@ export default function App(){
  useEffect(()=>{localStorage.setItem('wr-history',JSON.stringify(history.slice(0,40)));},[history]);
  useEffect(()=>{localStorage.setItem('wr-queue',JSON.stringify(queue));},[queue]);
  useEffect(()=>{if(audio.current)audio.current.volume=volume/100;},[volume]);
+ async function loadGenreStations(term:string){
+  setLoading(true);setError('');
+  try{
+   const results=await findStationsByGenre(term);
+   setStations(results);setSection('Радио');setCountry('Все страны');setMinBitrate(0);
+   if(!results.length)setError('В каталоге Radio Browser пока нет станций с подтверждённым тегом «'+term+'».');
+  }catch{setError('Не удалось загрузить станции этого жанра.');}
+  finally{setLoading(false);}
+ }
  async function loadPopular(tag?:string){
   setLoading(true);setError('');
   try{const path=tag?'/stations/bytag/'+encodeURIComponent(tag)+'?limit=60&hidebroken=true&order=clickcount&reverse=true':'/stations/topclick/60';const r=await radioFetch(path);const d=await r.json();if(!Array.isArray(d))throw Error('Сервис вернул некорректный каталог');setStations(d.filter((s:Station)=>s.url_resolved));}
@@ -188,7 +188,7 @@ export default function App(){
  <aside className="sidebar"><div className="brand"><div className="brandmark"><Waves/></div><div><b>WAVEROOM</b><small>PRO AUDIO EXPERIENCE</small></div></div><label>WORKSPACE</label><nav>{menu.map(([name,Icon])=><button className={section===name?'nav active':'nav'} key={name} onClick={()=>{setSection(name);if(name==='Обзор'||name==='Радио')void loadPopular();}}><Icon size={17}/>{name}{name==='Избранное'&&favorites.length>0?<small>{favorites.length}</small>:null}</button>)}</nav><label className="library">YOUR LIBRARY</label><button className={'nav '+(section==='Очередь'?'active':'')} onClick={()=>setSection('Очередь')}><ListMusic size={17}/>Очередь <small>{queue.length}</small></button><div className="sidebarfoot"><div className="livebox"><span>● LIVE RADIO</span><p>Открой волну своего настроения.</p></div><div className="profile"><div className="avatar">G</div><div><b>Гость</b><small>Локальный профиль</small></div><Settings2 size={17}/></div></div></aside>
  <main><header><div className="crumb">WAVEROOM <i>/</i> {section.toUpperCase()}</div><form className="search" onSubmit={search}><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Поиск радиостанций..."/><kbd>ENTER</kbd></form><div className="avatar">G</div></header>
  <div className="content">
- {section==='Жанры'?<><div className="eyebrow">● SOUND DISCOVERY</div><h1>Исследуй <em>звучание.</em></h1><p className="lead">Электронная музыка и не только. Выбери направление или загляни в поджанры.</p><div className="genres">{genres.map((g,i)=><button className={'genre g'+(i%6)} key={g.name} onClick={()=>setSelectedGenre(g)}><small>{String(i+1).padStart(2,'0')}</small><AudioLines/><div><b>{g.name}</b><span>{g.sub}</span></div><i>↗</i></button>)}</div>{selectedGenre&&<section className="subgenres"><button className="closeSub" onClick={()=>setSelectedGenre(null)}><X size={15}/></button><div className="eyebrow">GENRE GUIDE</div><h2>{selectedGenre.name}</h2><p>{selectedGenre.sub}. Выбери поджанр для поиска станций в каталоге.</p><div className="taglist"><button className="mainGenreTag" onClick={()=>{const g=selectedGenre;setSelectedGenre(null);void loadGenreStations(g.name);}}>Все станции: {selectedGenre.name} ↗</button>{selectedGenre.detail.map(t=><button key={t} onClick={()=>{setQuery(t);setSelectedGenre(null);void loadGenreStations(t);}}>{t} ↗</button>)}</div></section>}</>
+ {section==='Жанры'?<><div className="eyebrow">● SOUND DISCOVERY</div><h1>Исследуй <em>звучание.</em></h1><p className="lead">Электронная музыка и не только. Выбери направление или загляни в поджанры.</p><div className="genres">{genres.map((g,i)=><button className={'genre g'+(i%6)} key={g.name} onClick={()=>setSelectedGenre(g)}><small>{String(i+1).padStart(2,'0')}</small><AudioLines/><div><b>{g.name}</b><span>{g.sub}</span></div><i>↗</i></button>)}</div>{selectedGenre&&<div className="genreModalBackdrop" onClick={()=>setSelectedGenre(null)}><section className="subgenres genreModal" role="dialog" aria-modal="true" aria-labelledby="genre-modal-title" onClick={e=>e.stopPropagation()}><button className="closeSub" aria-label="Закрыть" onClick={()=>setSelectedGenre(null)}><X size={18}/></button><div className="eyebrow">GENRE GUIDE · SUBGENRES</div><h2 id="genre-modal-title">{selectedGenre.name}</h2><p>{selectedGenre.sub}. Выбери поджанр для поиска радиостанций.</p><div className="taglist"><button className="mainGenreTag" onClick={()=>{const g=selectedGenre;setSelectedGenre(null);void loadGenreStations(g.name);}}>Все станции жанра ↗</button>{selectedGenre.detail.map(t=><button key={t} onClick={()=>{setQuery(t);setSelectedGenre(null);void loadGenreStations(t);}}>{t} ↗</button>)}</div></section></div>}</>
  :<><section className="hero"><div><div className="eyebrow">● THE SOUND OF NOW</div><h1>Твоя музыка.<br/><em>Твоя частота.</em></h1><p>Открывай новые жанры, находи радиостанции со всего мира и слушай без границ.</p><button className="primary" onClick={()=>setSection('Жанры')}><Waves size={16}/> Исследовать жанры</button></div><div className="visual"><div className={'vinyl '+(playing?'rotating':'')}><div><Waves size={35}/></div></div><div className={'bars '+(playing?'activeBars':'')}>{Array.from({length:28},(_,i)=><i key={i} style={{height:(10+((Math.sin(i*1.7)+1)*22)+((i*13)%14))+'px'}}/>)}</div><span><Signal size={13}/> {playing?'BROADCASTING LIVE':'WAVEROOM RADIO'}</span></div></section>
  <div className="sectiontitle"><div><div className="eyebrow">● LISTEN NOW</div><h2>{section==='Избранное'?'Твоё избранное':section==='История'?'Недавно слушали':section==='Очередь'?'Очередь воспроизведения':section==='Поиск'?'Результаты поиска':'Популярные станции'}</h2></div><button onClick={()=>{setSection('Радио');void loadPopular();}}>Все станции ↗</button></div>
  {['Радио','Поиск','Обзор'].includes(section)&&<div className="filters"><div><SlidersHorizontal size={15}/><span>ФИЛЬТРЫ</span></div><label><Globe2 size={14}/><select value={country} onChange={e=>setCountry(e.target.value)}>{countries.map(c=><option key={c}>{c}</option>)}</select></label><label><Signal size={14}/><select value={minBitrate} onChange={e=>setMinBitrate(Number(e.target.value))}><option value={0}>Любое качество</option><option value={64}>От 64 kbps</option><option value={128}>От 128 kbps</option><option value={192}>От 192 kbps</option><option value={320}>От 320 kbps</option></select></label><small>{filteredStations.length} станций</small></div>}
