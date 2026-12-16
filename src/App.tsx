@@ -34,7 +34,7 @@ const GENRE_TERMS:Record<string,string[]>={
  'Jungle':['jungle','ragga jungle'],
  'Jump Up':['jump up','jumpup'],
  'Dancefloor':['dancefloor dnb','dancefloor drum and bass','dancefloor'],
- 'Atmospheric DnB':['atmospheric dnb','atmospheric drum and bass','intelligent dnb'],
+ 'Atmospheric DnB':['atmospheric dnb','atmospheric drum and bass','intelligent dnb','intelligent drum and bass','ambient drum and bass','atmospheric'],
  'House':['house'],
  'Deep House':['deep house'],
  'Afro House':['afro house'],
@@ -116,7 +116,12 @@ async function findStationsByGenre(term:string):Promise<Station[]>{
  // explicitly identify the requested style, not stations returned by a loose match.
  return candidates.filter(station=>{
   const tags=(station.tags||'').split(',').map(normTag);
-  return tags.some(tag=>accepted.some(alias=>tag===alias||tag.includes(alias)));
+  const directMatch=tags.some(tag=>accepted.some(alias=>tag===alias||tag.includes(alias)));
+  // Atmospheric DnB is often catalogued as separate tags: "atmospheric" + "drum and bass".
+  const atmosphericDnbMatch=term==='Atmospheric DnB'
+   && tags.some(tag=>['atmospheric','intelligent','intelligent dnb','atmospheric dnb','atmospheric drum and bass','ambient drum and bass'].some(alias=>tag===alias||tag.includes(alias)))
+   && tags.some(tag=>['drum and bass','drum n bass','dnb','drum bass'].some(alias=>tag===alias||tag.includes(alias)));
+  return directMatch||atmosphericDnbMatch;
  }).slice(0,100);
 }
 const genres:Genre[]=[
