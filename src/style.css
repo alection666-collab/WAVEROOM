@@ -47,3 +47,15 @@
 .fullLiveState>span.on{background:#a78bfa;box-shadow:0 0 10px #a78bfa}
 .fullLiveState button{margin-left:10px;border:1px solid #51466f;background:#211d32;color:#c7b5ff;border-radius:7px;padding:8px 11px;font:10px Manrope}
 @media(max-width:650px){.selectedBadge{font-size:6px!important;margin-left:4px}.fullLiveState{flex-wrap:wrap;justify-content:center}.volume .muteButton{padding:2px}}
+
+
+/* WAVEROOM player visualizer polish */
+.bars i,.fullWave i{transition:height 85ms linear,background 1.8s ease;will-change:height;filter:saturate(1.12)}
+.bars i{min-height:3px}
+.fullWave i{min-height:3px;transition:height 75ms linear,background 1.8s ease}
+.now{overflow:hidden}
+.now>div:nth-child(2){min-width:0;max-width:min(42vw,340px)}
+.now small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fullOverlay h1{max-width:min(88vw,760px);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;line-height:1.2}
+.fullOverlay p{max-width:min(88vw,620px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:650px){.now>div:nth-child(2){max-width:48vw}.fullOverlay h1{font-size:clamp(20px,6vw,30px);max-width:92vw}}
