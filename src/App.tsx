@@ -239,14 +239,12 @@ export default function App(){
   const idx=pool.findIndex(s=>s.stationuuid===current?.stationuuid);
   if(pool.length)void play(pool[(idx-1+pool.length)%pool.length]);
  }
- const touchStartX=useRef<number|null>(null);
- function handlePlayerTouchStart(e:React.TouchEvent<HTMLElement>){touchStartX.current=e.changedTouches[0]?.clientX??null;}
+ const touchStart=useRef<{x:number;y:number}|null>(null);
+ function handlePlayerTouchStart(e:React.TouchEvent<HTMLElement>){const t=e.changedTouches[0];touchStart.current=t?{x:t.clientX,y:t.clientY}:null;}
  function handlePlayerTouchEnd(e:React.TouchEvent<HTMLElement>){
-  if(touchStartX.current===null)return;
-  const dx=e.changedTouches[0].clientX-touchStartX.current;
-  touchStartX.current=null;
-  if(Math.abs(dx)<55)return;
-  if(Math.abs(dx)<Math.abs(e.changedTouches[0].clientY-(e.changedTouches[0].clientY-dx)))return;
+  if(!touchStart.current)return;
+  const t=e.changedTouches[0];const dx=t.clientX-touchStart.current.x;const dy=t.clientY-touchStart.current.y;touchStart.current=null;
+  if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.25)return;
   if(dx<0)playNext();else playPrevious();
  }
  const countries=useMemo(()=>['Все страны',...Array.from(new Set(stations.map(s=>s.country).filter(Boolean))).sort()], [stations]);
