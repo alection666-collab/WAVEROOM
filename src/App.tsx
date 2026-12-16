@@ -103,7 +103,7 @@ const GENRE_TERMS:Record<string,string[]>={
  'Baroque':['baroque'],
  'Modern Classical':['modern classical','contemporary classical']
 };
-const normTag=(value:string)=>value.toLowerCase().normalize('NFKD').replace(/[\\u0300-\\u036f]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim().replace(/\\s+/g,' ');
+const normTag=(value:string)=>value.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
 async function findStationsByGenre(term:string):Promise<Station[]>{
  const aliases=GENRE_TERMS[term]||[term.toLowerCase()];
  const groups=await Promise.all(aliases.map(tag=>fetchStationSearch({tag}).catch(()=>[])));
