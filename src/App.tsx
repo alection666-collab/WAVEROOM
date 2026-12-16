@@ -139,17 +139,48 @@ const genres:Genre[]=[
 {name:'Classical',sub:'Orchestral • Piano • Opera',tag:'classical',detail:['Orchestral','Piano','Opera','Baroque','Modern Classical']}
 ];
 const safeParse=<T,>(key:string,fallback:T):T=>{try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch{return fallback}};
+type NowPlayingInfo={title:string;artist?:string};
+async function fetchNowPlaying(station:Station):Promise<NowPlayingInfo|null>{
+ try{
+  const stream=new URL(station.url_resolved);
+  const endpoints=[new URL('/status-json.xsl',stream.origin).toString(),new URL('/stats?sid=1&json=1',stream.origin).toString()];
+  for(const endpoint of endpoints){
+   try{
+    const response=await fetch(endpoint,{signal:AbortSignal.timeout(4500),headers:{'Accept':'application/json'}});
+    if(!response.ok)continue;
+    const data=await response.json();
+    const raw=data?.icestats?.source;
+    const sources=Array.isArray(raw)?raw:raw?[raw]:[];
+    const source=sources.find((x:any)=>x.listenurl===station.url_resolved||x.server_name||x.title)||sources[0];
+    const title=String(source?.title||data?.songtitle||data?.song||'').trim();
+    if(title)return {title};
+   }catch{/* Station metadata may be unavailable or blocked by CORS. */}
+  }
+ }catch{/* Invalid stream URL. */}
+ return null;
+}
+
 export default function App(){
  const audio=useRef<HTMLAudioElement>(null);
  const [stations,setStations]=useState<Station[]>([]),[current,setCurrent]=useState<Station|null>(null),[playing,setPlaying]=useState(false),[loading,setLoading]=useState(false),[query,setQuery]=useState(''),[section,setSection]=useState('Обзор');
  const [favorites,setFavorites]=useState<Station[]>(()=>safeParse('wr-favorites',[])),[history,setHistory]=useState<Station[]>(()=>safeParse('wr-history',[])),[queue,setQueue]=useState<Station[]>(()=>safeParse('wr-queue',[]));
- const [volume,setVolume]=useState(72),[muted,setMuted]=useState(false),[error,setError]=useState(''),[minBitrate,setMinBitrate]=useState(0),[country,setCountry]=useState('Все страны'),[fullPlayer,setFullPlayer]=useState(false),[selectedGenre,setSelectedGenre]=useState<Genre|null>(null);
+ const [volume,setVolume]=useState(72),[muted,setMuted]=useState(false),[nowPlaying,setNowPlaying]=useState<NowPlayingInfo|null>(null),[error,setError]=useState(''),[minBitrate,setMinBitrate]=useState(0),[country,setCountry]=useState('Все страны'),[fullPlayer,setFullPlayer]=useState(false),[selectedGenre,setSelectedGenre]=useState<Genre|null>(null);
  const [genreAudit,setGenreAudit]=useState<GenreAuditRow[]>([]),[auditRunning,setAuditRunning]=useState(false),[auditProgress,setAuditProgress]=useState(0);
  useEffect(()=>{loadPopular();},[]);
  useEffect(()=>{localStorage.setItem('wr-favorites',JSON.stringify(favorites));},[favorites]);
  useEffect(()=>{localStorage.setItem('wr-history',JSON.stringify(history.slice(0,40)));},[history]);
  useEffect(()=>{localStorage.setItem('wr-queue',JSON.stringify(queue));},[queue]);
  useEffect(()=>{if(audio.current){audio.current.volume=volume/100;audio.current.muted=muted;}},[volume,muted]);
+ useEffect(()=>{
+  let active=true;
+  let timer:number|undefined;
+  setNowPlaying(null);
+  if(!current||!playing)return;
+  const refresh=async()=>{const info=await fetchNowPlaying(current);if(active)setNowPlaying(info);};
+  void refresh();
+  timer=window.setInterval(()=>void refresh(),15000);
+  return ()=>{active=false;if(timer!==undefined)window.clearInterval(timer);};
+ },[current?.stationuuid,playing]);
  async function runGenreAudit(){
   if(auditRunning)return;
   const terms=Array.from(new Set(genres.flatMap(g=>g.detail)));
@@ -218,7 +249,7 @@ export default function App(){
  </>}
  </div></main>
  <aside className="queue"><div className="eyebrow">UP NEXT</div><h3>Твоя очередь <span>{queue.length}</span></h3>{queue.length?<div className="queueList">{queue.map((s,i)=><div className="queueItem" key={s.stationuuid}><button onClick={()=>{setQueue(q=>q.filter(x=>x.stationuuid!==s.stationuuid));void play(s);}}><small>{String(i+1).padStart(2,'0')}</small><b>{s.name}</b></button><button onClick={()=>setQueue(q=>q.filter(x=>x.stationuuid!==s.stationuuid))}><X size={14}/></button></div>)}</div>:<div className="empty"><div><AudioLines size={25}/></div><b>Музыка начинается здесь</b><p>Добавляй станции кнопкой +, чтобы собрать очередь.</p></div>}<div className="tip"><Activity size={17}/><p><b>WAVEROOM TIP</b><br/>Добавляй станции в очередь или избранное, чтобы быстро возвращаться к любимому звучанию.</p></div><div className="quality">STREAM QUALITY<br/><b>{current?.bitrate?current.bitrate+' KBPS · '+(current.codec||'STREAM'):'AS PROVIDED BY SOURCE'}</b></div></aside>
- <footer className="player"><audio ref={audio} onEnded={()=>{setPlaying(false);playNext();}} onError={()=>{if(current)setError('Поток недоступен. Попробуй другую станцию.');setPlaying(false);}}/><div className="now"><div className="mini">{current?.favicon?<img src={current.favicon}/>:<Waves/>}</div><div><b>{current?.name||'WAVEROOM Radio'}</b><small>{current?.country||'Выбери станцию для воспроизведения'}</small></div>{current&&<button className="heart" onClick={()=>toggleFav(current)}><Heart size={16} fill={favorites.some(x=>x.stationuuid===current.stationuuid)?'currentColor':'none'}/></button>}</div><div className="controls"><div><button className="icon" onClick={()=>{const prev=history.find(s=>s.stationuuid!==current?.stationuuid);if(prev)void play(prev);}}><SkipBack/></button><button className="playbtn" disabled={!current} onClick={()=>void toggle()}>{playing?<Pause fill="currentColor"/>:<Play fill="currentColor"/>}</button><button className="icon" onClick={playNext}><SkipForward/></button></div><small><span className={playing?'live':''}/> {playing?'LIVE STREAM':'READY'}</small></div><div className="volume"><button className="muteButton" title={muted?'Включить звук':'Выключить звук'} onClick={()=>setMuted(v=>!v)}>{muted||volume===0?<VolumeX size={17}/>:<Volume2 size={17}/>}</button><input type="range" min="0" max="100" value={volume} onChange={e=>setVolume(Number(e.target.value))}/><small>{volume}%</small><button className="expand" onClick={()=>setFullPlayer(true)} title="Полноэкранный плеер"><Maximize2 size={16}/></button></div></footer>
- {fullPlayer&&<div className="fullOverlay"><button className="fullClose" onClick={()=>setFullPlayer(false)}><X/></button><div className="fullDisc"><div><Waves size={48}/></div></div><div className="eyebrow">WAVEROOM · LIVE RADIO</div><h1>{current?.name||'Выбери радиостанцию'}</h1><p>{current?.country||'Весь мир'} · {current?.codec||'Интернет-радио'} {current?.bitrate?'· '+current.bitrate+' kbps':''}</p><div className={'fullWave '+(playing?'activeBars':'')}>{Array.from({length:48},(_,i)=><i key={i} style={{height:(8+Math.abs(Math.sin(i*.53))*48)+'px'}}/>)}</div><div className="fullControls"><button className="icon" title="Предыдущая станция" onClick={()=>{const prev=history.find(s=>s.stationuuid!==current?.stationuuid);if(prev)void play(prev);}}><SkipBack/></button><button className="playbtn" title={playing?'Пауза':'Воспроизвести'} onClick={()=>void toggle()} disabled={!current}>{playing?<Pause fill="currentColor"/>:<Play fill="currentColor"/>}</button><button className="icon" title="Следующая станция" onClick={playNext}><SkipForward/></button></div><div className="fullLiveState"><span className={playing?'on':''}></span>{playing?'ВОСПРОИЗВОДИТСЯ В ЭФИРЕ':'ПАУЗА'}<button onClick={()=>current&&toggleFav(current)}>{current&&favorites.some(s=>s.stationuuid===current.stationuuid)?'♥ В избранном':'♡ В избранное'}</button></div><div className="fullVolume"><button className="muteButton" title={muted?'Включить звук':'Выключить звук'} onClick={()=>setMuted(v=>!v)}>{muted||volume===0?<VolumeX/>:<Volume2/>}</button><input type="range" min="0" max="100" value={volume} onChange={e=>setVolume(Number(e.target.value))}/>{volume}%</div></div>}
+ <footer className="player"><audio ref={audio} onEnded={()=>{setPlaying(false);playNext();}} onError={()=>{if(current)setError('Поток недоступен. Попробуй другую станцию.');setPlaying(false);}}/><div className="now"><div className="mini">{current?.favicon?<img src={current.favicon}/>:<Waves/>}</div><div><b>{current?.name||'WAVEROOM Radio'}</b><small>{nowPlaying?.title||current?.country||'Ожидание названия трека…'}</small></div>{current&&<button className="heart" onClick={()=>toggleFav(current)}><Heart size={16} fill={favorites.some(x=>x.stationuuid===current.stationuuid)?'currentColor':'none'}/></button>}</div><div className="controls"><div><button className="icon" onClick={()=>{const prev=history.find(s=>s.stationuuid!==current?.stationuuid);if(prev)void play(prev);}}><SkipBack/></button><button className="playbtn" disabled={!current} onClick={()=>void toggle()}>{playing?<Pause fill="currentColor"/>:<Play fill="currentColor"/>}</button><button className="icon" onClick={playNext}><SkipForward/></button></div><small><span className={playing?'live':''}/> {playing?'LIVE STREAM':'READY'}</small></div><div className="volume"><button className="muteButton" title={muted?'Включить звук':'Выключить звук'} onClick={()=>setMuted(v=>!v)}>{muted||volume===0?<VolumeX size={17}/>:<Volume2 size={17}/>}</button><input type="range" min="0" max="100" value={volume} onChange={e=>setVolume(Number(e.target.value))}/><small>{volume}%</small><button className="expand" onClick={()=>setFullPlayer(true)} title="Полноэкранный плеер"><Maximize2 size={16}/></button></div></footer>
+ {fullPlayer&&<div className="fullOverlay"><button className="fullClose" onClick={()=>setFullPlayer(false)}><X/></button><div className="fullDisc"><div><Waves size={48}/></div></div><div className="eyebrow">WAVEROOM · LIVE RADIO</div><h1>{nowPlaying?.title||current?.name||'Выбери радиостанцию'}</h1><p>{nowPlaying?.title?(current?.name||'')+' · '+(current?.country||'Весь мир'):(current?.country||'Весь мир')+' · '+(current?.codec||'Интернет-радио')+(current?.bitrate?' · '+current.bitrate+' kbps':'')}</p><div className={'fullWave '+(playing?'activeBars':'')}>{Array.from({length:48},(_,i)=><i key={i} style={{height:(8+Math.abs(Math.sin(i*.53))*48)+'px'}}/>)}</div><div className="fullControls"><button className="icon" title="Предыдущая станция" onClick={()=>{const prev=history.find(s=>s.stationuuid!==current?.stationuuid);if(prev)void play(prev);}}><SkipBack/></button><button className="playbtn" title={playing?'Пауза':'Воспроизвести'} onClick={()=>void toggle()} disabled={!current}>{playing?<Pause fill="currentColor"/>:<Play fill="currentColor"/>}</button><button className="icon" title="Следующая станция" onClick={playNext}><SkipForward/></button></div><div className="fullLiveState"><span className={playing?'on':''}></span>{playing?'ВОСПРОИЗВОДИТСЯ В ЭФИРЕ':'ПАУЗА'}<button onClick={()=>current&&toggleFav(current)}>{current&&favorites.some(s=>s.stationuuid===current.stationuuid)?'♥ В избранном':'♡ В избранное'}</button></div><div className="fullVolume"><button className="muteButton" title={muted?'Включить звук':'Выключить звук'} onClick={()=>setMuted(v=>!v)}>{muted||volume===0?<VolumeX/>:<Volume2/>}</button><input type="range" min="0" max="100" value={volume} onChange={e=>setVolume(Number(e.target.value))}/>{volume}%</div></div>}
  </div>;
 }
