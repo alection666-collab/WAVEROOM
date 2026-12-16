@@ -218,8 +218,8 @@ export default function App(){
   try{
    const allMatches=await findStationsByGenre(term);
    const dnbSubgenres=['Liquid Funk','Neurofunk','Jungle','Jump Up','Dancefloor','Atmospheric DnB'];
-   // DnB subgenres show only the 10 most-clicked, working stations with exact matching tags.
-   const results=dnbSubgenres.includes(term)?allMatches.sort((a,b)=>(Number((b as any).clickcount)||0)-(Number((a as any).clickcount)||0)).slice(0,10):allMatches;
+   // DnB subgenres show only the 20 most-clicked, working stations with exact matching tags.
+   const results=dnbSubgenres.includes(term)?allMatches.sort((a,b)=>(Number((b as any).clickcount)||0)-(Number((a as any).clickcount)||0)).slice(0,20):allMatches;
    setStations(results);setSection('Радио');setCountry('Все страны');setMinBitrate(0);
    if(!results.length)setError('В каталоге Radio Browser пока нет станций с подтверждённым тегом «'+term+'».');
   }catch{setError('Не удалось загрузить станции этого жанра.');}
