@@ -59,3 +59,12 @@
 .fullOverlay h1{max-width:min(88vw,760px);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;line-height:1.2}
 .fullOverlay p{max-width:min(88vw,620px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:650px){.now>div:nth-child(2){max-width:48vw}.fullOverlay h1{font-size:clamp(20px,6vw,30px);max-width:92vw}}
+
+
+/* Station artwork on the vinyl label and stream quality */
+.fullDisc .discLabel{width:86px;height:86px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#997aff,#4d70c8);display:grid;place-items:center;color:#171321;border:3px solid #d5c7ff88;box-shadow:0 0 0 5px #171824}
+.fullDisc .discLabel img{width:100%;height:100%;object-fit:cover}
+.fullQuality{margin-top:-7px;color:#c0a9ff;font:10px 'DM Mono';letter-spacing:1.2px}
+.nowText{min-width:0;max-width:min(42vw,340px)}
+.now .nowQuality{color:#b6a0f4;font:7px 'DM Mono';letter-spacing:.5px}
+@media(max-width:650px){.nowText{max-width:48vw}.fullDisc .discLabel{width:70px;height:70px}}
