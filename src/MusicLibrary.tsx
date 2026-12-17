@@ -6,14 +6,14 @@ const APIS=['https://api.audius.co/v1','https://discoveryprovider.audius.co/v1']
 const CACHE='wr-audius-discovery-v2',FAV='wr-audius-favorites-v1';
 const cacheKey=(term:string,g:string,sort:string)=>CACHE+'-'+btoa(unescape(encodeURIComponent([term.trim().toLowerCase(),g,sort].join('|'))));
 function readGenreCache(key:string):DiscoveryTrack[]|null{try{const x=JSON.parse(localStorage.getItem(key)||'null');return Array.isArray(x?.items)?x.items:null}catch{return null}}
-const GENRES=['Все жанры','Drum & Bass','Liquid Funk','Neurofunk','Jungle','Electronic','Dance','House','Techno','Dubstep','Ambient','Hip-Hop','Rock','Pop','Jazz','Classical'];
+const GENRES=['Все жанры','Drum & Bass','House','Techno','Breakbeat','Electronic','Hip-Hop/Rap','Rock','Pop','R&B/Soul','Jazz','Classical','Reggae','Country','Blues','Metal','Alternative','Folk','Ambient','Funk','Punk','Latin','World'];
 function readCache():DiscoveryTrack[]{try{const x=JSON.parse(localStorage.getItem(CACHE)||'null');return Array.isArray(x?.items)?x.items:[]}catch{return[]}}
 function readFav():string[]{try{const x=JSON.parse(localStorage.getItem(FAV)||'[]');return Array.isArray(x)?x:[]}catch{return[]}}
 function mapTrack(t:AudiusTrack):DiscoveryTrack|null{if(!t.id||!t.title||t.is_stream_gated||t.access==='blocked')return null;return{id:t.id,title:t.title,artist:t.user?.name||'Неизвестный артист',duration:Number(t.duration)||0,artwork:t.artwork?.['480x480']||t.artwork?.['150x150']||t.artwork?.['1000x1000']||'',genre:t.genre||'Electronic',plays:Number(t.play_count)||0,streamUrl:API+'/tracks/'+encodeURIComponent(t.id)+'/stream?app_name=WAVEROOM',permalink:t.permalink||''};}
 function duration(n:number){if(!n)return'—:—';return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');}
 type Props={onPlay:(track:DiscoveryTrack)=>void;onAddToPlaylist?:(track:DiscoveryTrack)=>void;activeTrackId:string|null;playing:boolean;onTracksChange?:(tracks:DiscoveryTrack[])=>void};
 export default function MusicLibrary({onPlay,onAddToPlaylist,activeTrackId,playing,onTracksChange}:Props){
- const [tracks,setTracks]=useState<DiscoveryTrack[]>(readCache),[genre,setGenre]=useState(localStorage.getItem('wr-discovery-genre')||'Все жанры'),[query,setQuery]=useState(''),[loading,setLoading]=useState(false),[loadingMore,setLoadingMore]=useState(false),[error,setError]=useState(''),[favorites,setFavorites]=useState<string[]>(readFav),[mode,setMode]=useState<'popular'|'recent'>('popular'),[offset,setOffset]=useState(0),[hasMore,setHasMore]=useState(true);
+ const [tracks,setTracks]=useState<DiscoveryTrack[]>(readCache),[genre,setGenre]=useState(()=>{const saved=localStorage.getItem('wr-discovery-genre')||'Все жанры';return GENRES.includes(saved)?saved:'Все жанры'}),[query,setQuery]=useState(''),[loading,setLoading]=useState(false),[loadingMore,setLoadingMore]=useState(false),[error,setError]=useState(''),[favorites,setFavorites]=useState<string[]>(readFav),[mode,setMode]=useState<'popular'|'recent'>('popular'),[offset,setOffset]=useState(0),[hasMore,setHasMore]=useState(true);
  const controller=useRef<AbortController|null>(null),request=useRef(0);
  useEffect(()=>{onTracksChange?.(tracks)},[tracks,onTracksChange]);
  const load=useCallback(async(term:string,g:string,sort:'popular'|'recent',start=0,append=false)=>{
