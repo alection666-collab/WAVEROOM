@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Disc3, Search, Heart, RefreshCw, Play, Pause, AudioLines, Clock3, ChevronDown, ListPlus } from 'lucide-react';
 export type DiscoveryTrack={id:string;title:string;artist:string;duration:number;artwork:string;genre:string;plays:number;streamUrl:string;permalink:string};
 type AudiusTrack={id?:string;title?:string;user?:{name?:string};duration?:number;artwork?:{'150x150'?:string;'480x480'?:string;'1000x1000'?:string};genre?:string;play_count?:number;permalink?:string;is_stream_gated?:boolean;access?:string};
-const APIS=['https://api.audius.co/v1','https://discoveryprovider.audius.co/v1'],API=APIS[0],PAGE_SIZE=100;
+const APIS=['https://discoveryprovider.audius.co/v1','https://api.audius.co/v1'],API=APIS[0],PAGE_SIZE=100,APP_NAME='WAVEROOM';
 const CACHE='wr-audius-discovery-v2',FAV='wr-audius-favorites-v1';
 const cacheKey=(term:string,g:string,sort:string)=>CACHE+'-'+btoa(unescape(encodeURIComponent([term.trim().toLowerCase(),g,sort].join('|'))));
 function readGenreCache(key:string):DiscoveryTrack[]|null{try{const x=JSON.parse(localStorage.getItem(key)||'null');return Array.isArray(x?.items)?x.items:null}catch{return null}}
@@ -21,7 +21,7 @@ export default function MusicLibrary({onPlay,onAddToPlaylist,activeTrackId,playi
   const id=++request.current,key=cacheKey(term,g,sort),cached=start===0?readGenreCache(key):null;
   if(start===0){if(cached){setTracks(cached);setLoading(false);setError('');}else{setLoading(true);setError('');}}else setLoadingMore(true);
   try{
-   const limit=term.trim()?50:PAGE_SIZE,params=new URLSearchParams({limit:String(limit),offset:String(start)});let path:string;
+   const limit=term.trim()?50:PAGE_SIZE,params=new URLSearchParams({limit:String(limit),offset:String(start),app_name:APP_NAME});let path:string;
    if(!term.trim()&&sort==='popular'){params.set('time','week');if(g!=='Все жанры')params.set('genre',g);path='/tracks/trending?'+params.toString();}
    else{params.set('sort_method',sort==='recent'?'recent':'popular');if(term.trim())params.set('query',term.trim());if(g!=='Все жанры')params.set('genre',g);path='/tracks/search?'+params.toString();}
    let json:any=null,lastError:unknown=null;
