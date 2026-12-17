@@ -385,7 +385,7 @@ export default function App(){
   setDiscoveryTrack(track);setCurrent(null);setNowPlaying(null);setPlaying(false);setError('Подключаем трек: '+track.title+'…');
   let streamUrl=preloadedTrack.current?.id===track.id?preloadedTrack.current.url:'';
   if(preloadedTrack.current?.id===track.id){preloadedTrack.current.audio.pause();preloadedTrack.current=null;}
-  const hosts=['https://api.audius.co/v1','https://discoveryprovider.audius.co/v1'];
+  const hosts=['https://discoveryprovider.audius.co/v1','https://discoveryprovider2.audius.co/v1','https://discoveryprovider3.audius.co/v1','https://discoveryprovider4.audius.co/v1','https://api.audius.co/v1'];
   try{
    if(!streamUrl)for(const host of hosts){
     try{
