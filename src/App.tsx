@@ -236,7 +236,7 @@ export default function App(){
  useEffect(()=>{localStorage.setItem('wr-eq-values',JSON.stringify(eqValues));eqFilters.current.forEach((filter,i)=>{if(filter)filter.gain.setTargetAtTime(eqEnabled?eqValues[i]||0:0,audioContext.current?.currentTime||0,.04);});},[eqValues,eqEnabled]);
  useEffect(()=>{if(audio.current){audio.current.volume=volume/100;audio.current.muted=muted;}},[volume,muted]);
  useEffect(()=>{if(audio.current)audio.current.loop=!!discoveryTrack&&repeatTrack;},[discoveryTrack?.id,repeatTrack]);
- useEffect(()=>{let cancelled=false;const index=discoveryTrack?discoveryTracks.findIndex(track=>track.id===discoveryTrack.id):-1;const next=repeatTrack?null:discoveryTracks[index+1];if(!next){preloadedTrack.current=null;return()=>{cancelled=true;};}if(preloadedTrack.current?.id===next.id)return()=>{cancelled=true;};(async()=>{for(const host of ['https://api.audius.co/v1','https://discoveryprovider.audius.co/v1']){try{const response=await fetch(host+'/tracks/'+encodeURIComponent(next.id)+'/stream?no_redirect=true',{headers:{Accept:'application/json'},signal:AbortSignal.timeout(8000)});if(!response.ok)continue;const payload=await response.json();const value=payload?.data;const url=typeof value==='string'?value:typeof value?.url==='string'?value.url:'';if(!url.startsWith('https://'))continue;if(cancelled)return;const buffered=new Audio();buffered.preload='auto';buffered.src=url;buffered.load();preloadedTrack.current={id:next.id,url,audio:buffered};return;}catch{if(cancelled)return;}}})();return()=>{cancelled=true;};},[discoveryTrack?.id,discoveryTracks,repeatTrack]);
+ useEffect(()=>{let cancelled=false;const index=discoveryTrack?discoveryTracks.findIndex(track=>track.id===discoveryTrack.id):-1;const next=repeatTrack?null:discoveryTracks[index+1];if(!next){preloadedTrack.current=null;return()=>{cancelled=true;};}if(preloadedTrack.current?.id===next.id)return()=>{cancelled=true;};(async()=>{for(const host of ['https://discoveryprovider.audius.co/v1','https://api.audius.co/v1']){try{const response=await fetch(host+'/tracks/'+encodeURIComponent(next.id)+'/stream?no_redirect=true&app_name=WAVEROOM',{headers:{Accept:'application/json'},signal:AbortSignal.timeout(8000)});if(!response.ok)continue;const payload=await response.json();const value=payload?.data;const url=typeof value==='string'?value:typeof value?.url==='string'?value.url:'';if(!url.startsWith('https://'))continue;if(cancelled)return;const buffered=new Audio();buffered.preload='auto';buffered.src=url;buffered.load();preloadedTrack.current={id:next.id,url,audio:buffered};return;}catch{if(cancelled)return;}}})();return()=>{cancelled=true;};},[discoveryTrack?.id,discoveryTracks,repeatTrack]);
 
  useEffect(()=>{
   let active=true;
@@ -245,7 +245,7 @@ export default function App(){
   (async()=>{
    for(const host of ['https://api.audius.co/v1','https://discoveryprovider.audius.co/v1']){
     try{
-     const response=await fetch(host+'/tracks/'+encodeURIComponent(discoveryTrack.id)+'/waveform',{headers:{Accept:'application/json'},signal:AbortSignal.timeout(6500)});
+     const response=await fetch(host+'/tracks/'+encodeURIComponent(discoveryTrack.id)+'/waveform?app_name=WAVEROOM',{headers:{Accept:'application/json'},signal:AbortSignal.timeout(6500)});
      if(!response.ok)continue;
      const json=await response.json();if(!active)return;
      const payload=json?.data??json;
@@ -389,7 +389,7 @@ export default function App(){
   try{
    if(!streamUrl)for(const host of hosts){
     try{
-     const response=await fetch(host+'/tracks/'+encodeURIComponent(track.id)+'/stream?no_redirect=true',{headers:{Accept:'application/json'},signal:AbortSignal.timeout(9000)});
+     const response=await fetch(host+'/tracks/'+encodeURIComponent(track.id)+'/stream?no_redirect=true&app_name=WAVEROOM',{headers:{Accept:'application/json'},signal:AbortSignal.timeout(9000)});
      if(!response.ok)throw new Error('HTTP '+response.status);
      const payload=await response.json();const value=payload?.data;
      if(typeof value==='string'&&value.startsWith('https://')){streamUrl=value;break;}
