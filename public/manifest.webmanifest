@@ -1,0 +1,31 @@
+{
+  "id": "/WAVEROOM/",
+  "name": "WAVEROOM — Internet Radio",
+  "short_name": "WAVEROOM",
+  "description": "Твоё пространство интернет-радио.",
+  "lang": "ru",
+  "start_url": "/WAVEROOM/",
+  "scope": "/WAVEROOM/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090b10",
+  "theme_color": "#090b10",
+  "categories": [
+    "music",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "/WAVEROOM/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/WAVEROOM/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
