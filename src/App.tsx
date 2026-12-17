@@ -167,7 +167,7 @@ async function findStationsByGenre(term:string):Promise<Station[]>{
  const candidates=uniqueStations(successful.map(r=>r.value)).sort((a,b)=>(Number((b as any).clickcount)||0)-(Number((a as any).clickcount)||0));
  return uniqueStations([candidates,recordMatches,liquidMatches]).filter(station=>{
   const tags=(station.tags||'').split(',').map(normTag).filter(Boolean);
-  const directMatch=tags.some(tag=>aliases.includes(tag)) || recordMatches.some(record=>record.stationuuid===station.stationuuid);
+  const directMatch=tags.some(tag=>aliases.includes(tag)) || recordMatches.some(record=>record.stationuuid===station.stationuuid) || liquidMatches.some(match=>match.stationuuid===station.stationuuid);
   const atmosphericDnbMatch=term==='Atmospheric DnB'
    && tags.some(tag=>['atmospheric','intelligent','ambient','intelligent dnb','atmospheric dnb','atmospheric drum and bass','ambient drum and bass'].includes(tag))
    && tags.some(tag=>['drum and bass','drum n bass','dnb','drum bass'].includes(tag));
