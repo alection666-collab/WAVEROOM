@@ -182,7 +182,7 @@ export default function App(){
  const audio=useRef<HTMLAudioElement>(null);
  const audioContext=useRef<AudioContext|null>(null),analyser=useRef<AnalyserNode|null>(null),audioSource=useRef<MediaElementAudioSourceNode|null>(null),eqFilters=useRef<BiquadFilterNode[]>([]),visualFrame=useRef<number>(0);
  const [visualLevels,setVisualLevels]=useState<number[]>(Array.from({length:28},()=>.12));
- const [stations,setStations]=useState<Station[]>([]),[activeGenre,setActiveGenre]=useState(''),[refreshingGenre,setRefreshingGenre]=useState(false),[protectedByGenre,setProtectedByGenre]=useState<Record<string,string[]>>(()=>safeParse('wr-protected-stations',{})),[current,setCurrent]=useState<Station|null>(null),[playing,setPlaying]=useState(false),[loading,setLoading]=useState(false),[query,setQuery]=useState(''),[section,setSection]=useState('Обзор');
+ const [stations,setStations]=useState<Station[]>([]),[activeGenre,setActiveGenre]=useState(''),[refreshingGenre,setRefreshingGenre]=useState(false),[protectedByGenre,setProtectedByGenre]=useState<Record<string,Station[]>>(()=>safeParse('wr-protected-stations',{})),[current,setCurrent]=useState<Station|null>(null),[playing,setPlaying]=useState(false),[loading,setLoading]=useState(false),[query,setQuery]=useState(''),[section,setSection]=useState('Обзор');
  const [favorites,setFavorites]=useState<Station[]>(()=>safeParse('wr-favorites',[])),[history,setHistory]=useState<Station[]>(()=>safeParse('wr-history',[])),[queue,setQueue]=useState<Station[]>(()=>safeParse('wr-queue',[]));
  const [volume,setVolume]=useState(72),[muted,setMuted]=useState(false),[nowPlaying,setNowPlaying]=useState<NowPlayingInfo|null>(null),[error,setError]=useState(''),[minBitrate,setMinBitrate]=useState(192),[country,setCountry]=useState('Все страны'),[fullPlayer,setFullPlayer]=useState(false),[selectedGenre,setSelectedGenre]=useState<Genre|null>(null),[eqOpen,setEqOpen]=useState(false),[eqEnabled,setEqEnabled]=useState(true),[eqValues,setEqValues]=useState<number[]>(()=>safeParse('wr-eq-values',[0,0,0,0,0])),[installPrompt,setInstallPrompt]=useState<any>(null),[installHelp,setInstallHelp]=useState(false);
  const [genreAudit,setGenreAudit]=useState<GenreAuditRow[]>([]),[auditRunning,setAuditRunning]=useState(false),[auditProgress,setAuditProgress]=useState(0);
@@ -231,8 +231,7 @@ export default function App(){
    const allMatches=await findStationsByGenre(term);
    const isSubgenre=genres.some(genre=>genre.detail.includes(term));
    const ranked=allMatches.sort((a,b)=>(Number((b as any).clickcount)||0)-(Number((a as any).clickcount)||0));
-   const pinnedIds=protectedByGenre[term]||[];
-   const pinned=stations.filter(station=>pinnedIds.includes(station.stationuuid));
+   const pinned=protectedByGenre[term]||[];
    const results=isSubgenre?uniqueStations([pinned,ranked]).slice(0,Math.max(20,pinned.length)):ranked;
    setStations(results);setSection('Радио');setCountry('Все страны');setMinBitrate(192);
    if(!results.length)setError('В каталоге пока нет станций с подтверждённым тегом «'+term+'».');
@@ -245,8 +244,8 @@ export default function App(){
   try{
    const fresh=await findStationsByGenre(activeGenre);
    const ranked=fresh.sort((a,b)=>(Number((b as any).clickcount)||0)-(Number((a as any).clickcount)||0));
-   const pinnedIds=protectedByGenre[activeGenre]||[];
-   const pinned=stations.filter(station=>pinnedIds.includes(station.stationuuid));
+   const pinned=protectedByGenre[activeGenre]||[];
+   const pinnedIds=pinned.map(station=>station.stationuuid);
    const unpinned=ranked.filter(station=>!pinnedIds.includes(station.stationuuid));
    const next=uniqueStations([pinned,unpinned]).slice(0,Math.max(20,pinned.length));
    setStations(next);
@@ -257,8 +256,8 @@ export default function App(){
  function toggleStationProtection(station:Station){
   if(!activeGenre)return;
   setProtectedByGenre(previous=>{
-   const ids=previous[activeGenre]||[];
-   const next=ids.includes(station.stationuuid)?ids.filter(id=>id!==station.stationuuid):[...ids,station.stationuuid];
+   const saved=previous[activeGenre]||[];
+   const next=saved.some(item=>item.stationuuid===station.stationuuid)?saved.filter(item=>item.stationuuid!==station.stationuuid):[...saved,station];
    return {...previous,[activeGenre]:next};
   });
  }
@@ -320,7 +319,7 @@ export default function App(){
  const filteredStations=useMemo(()=>stations.filter(s=>(!minBitrate||s.bitrate>=minBitrate)&&(country==='Все страны'||s.country===country)),[stations,minBitrate,country]);
  const visible=section==='Избранное'?favorites:section==='История'?history:section==='Очередь'?queue:filteredStations;
  const menu=[['Обзор',Home],['Жанры',Disc3],['Радио',Radio],['Избранное',Heart],['История',History],['Настройки',Settings2]] as const;
- function stationCard(s:Station){const protectedStation=!!activeGenre&&(protectedByGenre[activeGenre]||[]).includes(s.stationuuid);const liked=favorites.some(x=>x.stationuuid===s.stationuuid);const selected=current?.stationuuid===s.stationuuid;return <article className={'station '+(selected?'selected':'')} key={s.stationuuid}><button className="stationplay" onClick={()=>void play(s)}><div className="stationlogo">{s.favicon?<img src={s.favicon} onError={e=>e.currentTarget.style.display='none'}/>:<AudioLines/>}{selected&&playing?<span className="stationLive">LIVE</span>:<Play className="overlay" size={18}/>}</div><div className="stationmeta"><b>{s.name}{selected?<span className="selectedBadge">{playing?'СЕЙЧАС ИГРАЕТ':'ВЫБРАНА'}</span>:null}</b><span>{s.country||'Worldwide'} · {s.tags?.split(',').slice(0,2).join(' / ')||'Radio'}</span><small>{s.codec||'STREAM'} {s.bitrate?'· '+s.bitrate+' KBPS':''}</small></div></button>{activeGenre&&<label className="stationProtect" title="Не заменять эту станцию при обновлении поджанра"><input type="checkbox" checked={protectedStation} onChange={()=>toggleStationProtection(s)}/><span>✓</span></label>}<button className={'heart '+(liked?'liked':'')} title="Избранное" onClick={()=>toggleFav(s)}><Heart size={16} fill={liked?'currentColor':'none'}/></button><button className="addqueue" title="Добавить в очередь" onClick={()=>addQueue(s)}><Plus size={16}/></button></article>}
+ function stationCard(s:Station){const protectedStation=!!activeGenre&&(protectedByGenre[activeGenre]||[]).some(item=>item.stationuuid===s.stationuuid);const liked=favorites.some(x=>x.stationuuid===s.stationuuid);const selected=current?.stationuuid===s.stationuuid;return <article className={'station '+(selected?'selected':'')} key={s.stationuuid}><button className="stationplay" onClick={()=>void play(s)}><div className="stationlogo">{s.favicon?<img src={s.favicon} onError={e=>e.currentTarget.style.display='none'}/>:<AudioLines/>}{selected&&playing?<span className="stationLive">LIVE</span>:<Play className="overlay" size={18}/>}</div><div className="stationmeta"><b>{s.name}{selected?<span className="selectedBadge">{playing?'СЕЙЧАС ИГРАЕТ':'ВЫБРАНА'}</span>:null}</b><span>{s.country||'Worldwide'} · {s.tags?.split(',').slice(0,2).join(' / ')||'Radio'}</span><small>{s.codec||'STREAM'} {s.bitrate?'· '+s.bitrate+' KBPS':''}</small></div></button>{section==='Радио'&&activeGenre&&<label className="stationProtect" title="Не заменять эту станцию при обновлении поджанра"><input type="checkbox" checked={protectedStation} onChange={()=>toggleStationProtection(s)}/><span>✓</span></label>}<button className={'heart '+(liked?'liked':'')} title="Избранное" onClick={()=>toggleFav(s)}><Heart size={16} fill={liked?'currentColor':'none'}/></button><button className="addqueue" title="Добавить в очередь" onClick={()=>addQueue(s)}><Plus size={16}/></button></article>}
  return <div className="shell">
  <aside className="sidebar"><div className="brand"><div className="brandmark"><Waves/></div><div><b>WAVEROOM</b><small>PRO AUDIO EXPERIENCE</small></div></div><label>WORKSPACE</label><nav>{menu.map(([name,Icon])=><button className={section===name?'nav active':'nav'} key={name} onClick={()=>{setSection(name);if(name==='Обзор'||name==='Радио')void loadPopular();}}><Icon size={17}/>{name}{name==='Избранное'&&favorites.length>0?<small>{favorites.length}</small>:null}</button>)}</nav><label className="library">YOUR LIBRARY</label><button className={'nav '+(section==='Очередь'?'active':'')} onClick={()=>setSection('Очередь')}><ListMusic size={17}/>Очередь <small>{queue.length}</small></button><div className="sidebarfoot"><div className="livebox"><span>● LIVE RADIO</span><p>Открой волну своего настроения.</p></div><div className="profile"><div className="avatar">G</div><div><b>Гость</b><small>Локальный профиль</small></div><Settings2 size={17}/></div></div></aside>
  <main><header><div className="crumb">WAVEROOM <i>/</i> {section.toUpperCase()}</div><form className="search" onSubmit={search}><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Поиск радиостанций..."/><kbd>ENTER</kbd></form><div className="avatar">G</div></header>
