@@ -238,11 +238,32 @@ export default function App(){
  useEffect(()=>{if(audio.current)audio.current.loop=!!discoveryTrack&&repeatTrack;},[discoveryTrack?.id,repeatTrack]);
  useEffect(()=>{let cancelled=false;const index=discoveryTrack?discoveryTracks.findIndex(track=>track.id===discoveryTrack.id):-1;const next=repeatTrack?null:discoveryTracks[index+1];if(!next){preloadedTrack.current=null;return()=>{cancelled=true;};}if(preloadedTrack.current?.id===next.id)return()=>{cancelled=true;};(async()=>{for(const host of ['https://api.audius.co/v1','https://discoveryprovider.audius.co/v1']){try{const response=await fetch(host+'/tracks/'+encodeURIComponent(next.id)+'/stream?no_redirect=true',{headers:{Accept:'application/json'},signal:AbortSignal.timeout(8000)});if(!response.ok)continue;const payload=await response.json();const value=payload?.data;const url=typeof value==='string'?value:typeof value?.url==='string'?value.url:'';if(!url.startsWith('https://'))continue;if(cancelled)return;const buffered=new Audio();buffered.preload='auto';buffered.src=url;buffered.load();preloadedTrack.current={id:next.id,url,audio:buffered};return;}catch{if(cancelled)return;}}})();return()=>{cancelled=true;};},[discoveryTrack?.id,discoveryTracks,repeatTrack]);
 
- useEffect(()=>{let active=true;setTrackTime(0);setTrackDuration(discoveryTrack?.duration||0);if(!discoveryTrack){setTrackWaveform([]);return;}const seed=discoveryTrack.id.split('').reduce((n,c)=>Math.imul(n^c.charCodeAt(0),16777619)>>>0,2166136261);let state=seed||1;const fallback=Array.from({length:240},(_,i)=>{state=(Math.imul(state,1664525)+1013904223)>>>0;const noise=(state>>>8)/16777215;const envelope=.28+.72*Math.abs(Math.sin(i*.071+(seed%97)*.01));return Math.max(.035,Math.min(1,(.08+noise*.68)*envelope));});setTrackWaveform(fallback);(async()=>{for(const host of ['https://api.audius.co/v1','https://discoveryprovider.audius.co/v1']){try{const response=await fetch(host+'/tracks/'+encodeURIComponent(discoveryTrack.id)+'/waveform',{headers:{Accept:'application/json'},signal:AbortSignal.timeout(6500)});if(!response.ok)continue;const json=await response.json();if(!active)return;const payload=json?.data??json;const raw=payload?.samples??payload?.waveform??payload?.peaks??payload?.data;const values=Array.isArray(raw)?raw:(raw&&typeof raw==='object'?Object.values(raw).find(Array.isArray):null);if(Array.isArray(values)&&values.length){const parsed=values.map((v:any)=>Math.max(0,Math.min(1,Number(typeof v==='number'?v:(v?.amplitude??v?.value??0))||0))).filter((v:number)=>Number.isFinite(v));if(parsed.length)setTrackWaveform(parsed.slice(0,1200));return;}}catch{}}})();return()=>{active=false;};},[discoveryTrack?.id]);
+ useEffect(()=>{
+  let active=true;
+  setTrackTime(0);setTrackDuration(discoveryTrack?.duration||0);setTrackWaveform([]);
+  if(!discoveryTrack)return;
+  (async()=>{
+   for(const host of ['https://api.audius.co/v1','https://discoveryprovider.audius.co/v1']){
+    try{
+     const response=await fetch(host+'/tracks/'+encodeURIComponent(discoveryTrack.id)+'/waveform',{headers:{Accept:'application/json'},signal:AbortSignal.timeout(6500)});
+     if(!response.ok)continue;
+     const json=await response.json();if(!active)return;
+     const payload=json?.data??json;
+     const candidates=[payload?.samples,payload?.waveform,payload?.peaks,payload?.amplitude,payload?.data,payload?.envelope?.samples,payload?.envelope?.peaks,payload?.amplitude_envelope?.samples,...(payload&&typeof payload==='object'?Object.values(payload):[])];
+     const values=candidates.find((value:any)=>Array.isArray(value)&&value.length&&value.every((v:any)=>typeof v==='number'||typeof v==='object'));
+     if(Array.isArray(values)&&values.length){
+      const parsed=values.map((v:any)=>{const n=typeof v==='number'?v:Number(v?.amplitude??v?.value??v?.peak??v?.max??0);return Number.isFinite(n)?Math.max(0,Math.min(1,n)):0;});
+      if(parsed.length)setTrackWaveform(parsed);return;
+     }
+    }catch{}
+   }
+  })();
+  return()=>{active=false;};
+ },[discoveryTrack?.id]);
  useEffect(()=>{const el=audio.current;if(!el)return;const update=()=>{if(discoveryTrack){setTrackTime(Number.isFinite(el.currentTime)?el.currentTime:0);if(Number.isFinite(el.duration)&&el.duration>0)setTrackDuration(el.duration);}};el.addEventListener('timeupdate',update);el.addEventListener('loadedmetadata',update);el.addEventListener('durationchange',update);return()=>{el.removeEventListener('timeupdate',update);el.removeEventListener('loadedmetadata',update);el.removeEventListener('durationchange',update);};},[discoveryTrack?.id]);
  const seekTrack=(value:number)=>{const el=audio.current;if(!el||!discoveryTrack||!Number.isFinite(value))return;const max=Number.isFinite(el.duration)&&el.duration>0?el.duration:trackDuration;if(max>0){el.currentTime=Math.max(0,Math.min(max,value));setTrackTime(el.currentTime);}};
  const formatTrackTime=(value:number)=>{const n=Math.max(0,Math.floor(Number.isFinite(value)?value:0));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')};
- const waveformBars=trackWaveform.length?trackWaveform:Array.from({length:120},(_,i)=>.12+.1*Math.abs(Math.sin(i*.47))+.08*Math.abs(Math.sin(i*.13)));
+ const waveformBars=trackWaveform;
  useEffect(()=>{
   if(!playing)return;
   const protectPlayback=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue='';};
