@@ -4,7 +4,7 @@ import { Disc3, Search, Plus, X, Music2, ExternalLink, Trash2, Library, SlidersH
 type LibraryTrack={id:string;title:string;artist:string;genre:string;subgenre:string;year:string;release:string;url:string;cover:string;addedAt:number};
 const STORAGE_KEY='wr-music-library-v1';
 const GENRES=[
- {name:'Drum & Bass',subs:['Liquid Funk','Deep DnB','Atmospheric','Neurofunk','Dancefloor','Jungle','Jump Up','Techstep',' მინimal DnB'.trim()]},
+ {name:'Drum & Bass',subs:['Liquid Funk','Deep DnB','Atmospheric','Neurofunk','Dancefloor','Jungle','Jump Up','Techstep','Minimal DnB']},
  {name:'Electronic',subs:['Ambient','Downtempo','IDM','Electronica','Synthwave']},
  {name:'House',subs:['Deep House','Progressive House','Tech House','Afro House','Melodic House']},
  {name:'Techno',subs:['Melodic Techno','Hypnotic Techno','Peak Time','Detroit Techno']},
