@@ -186,3 +186,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .eqPresets button:hover{transform:translateY(-2px);border-color:#a78bfa;background:#3a3152}
 .eqNote{display:block;color:#788294;font-size:9px;line-height:1.6}
 @media(max-width:520px){.eqPanel{padding:25px 17px 18px;border-radius:16px}.eqBands{gap:4px;padding:18px 7px 14px}.eqBand input{height:125px;width:24px}.eqBand small{font-size:8px}.eqBand>b{font-size:9px}.eqPresets{gap:5px}.eqPresets button{font-size:9px;padding:9px 4px}}
+
+
+/* WAVEROOM PWA install affordance */
+.installAppButton{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;padding:10px 14px;border:1px solid #806bc0;border-radius:11px;background:linear-gradient(180deg,#b9a2ff,#8d72dc);color:#171321;font-size:11px;font-weight:850;box-shadow:0 4px 0 #59458d,0 9px 20px #9d7cff30}
+.installAppButton:hover{transform:translateY(-2px);box-shadow:0 6px 0 #59458d,0 14px 24px #9d7cff45}
+.installHeroIcon{width:72px;height:72px;display:grid;place-items:center;margin:0 0 18px;border:1px solid #8e78ce66;border-radius:20px;background:radial-gradient(circle at 30% 20%,#bca6ff,#30264b 72%);color:#f1eaff;box-shadow:0 8px 26px #a78bfa2e}
+.installSteps{display:grid;gap:8px;margin:22px 0;padding:16px;border:1px solid #ffffff13;border-radius:13px;background:#090d18}
+.installSteps b{margin-top:5px;color:#d4c7ff;font-size:12px}
+.installSteps span{color:#a0a9ba;font-size:11px;line-height:1.55}
+.installPrimary{width:100%;padding:12px;border:1px solid #b29aff;border-radius:10px;background:linear-gradient(180deg,#c2adff,#9a80ec);color:#171321;font-weight:850;box-shadow:0 4px 0 #69559c,0 8px 18px #9d7cff30}
+@media(max-width:600px){.installAppButton{padding:9px 10px;font-size:10px}.installAppButton span{display:inline}.installPanel{max-height:88dvh;overflow:auto}}
