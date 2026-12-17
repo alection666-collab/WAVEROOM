@@ -3,7 +3,10 @@ import { Disc3, Search, Heart, RefreshCw, Play, Pause, AudioLines, Clock3 } from
 
 export type DiscoveryTrack={id:string;title:string;artist:string;duration:number;artwork:string;genre:string;plays:number;streamUrl:string;permalink:string};
 type AudiusTrack={id?:string;title?:string;user?:{name?:string};duration?:number;artwork?:{'150x150'?:string;'480x480'?:string;'1000x1000'?:string};genre?:string;play_count?:number;permalink?:string;is_stream_gated?:boolean;access?:string};
-const API='https://api.audius.co/v1';
+const APIS=['https://api.audius.co/v1','https://discoveryprovider.audius.co/v1'];
+const API=APIS[0];
+const cacheKey=(term:string,g:string,sort:string)=>CACHE+'-'+btoa(unescape(encodeURIComponent([term.trim().toLowerCase(),g,sort].join('|'))));
+function readGenreCache(key:string):DiscoveryTrack[]|null{try{const x=JSON.parse(localStorage.getItem(key)||'null');return Array.isArray(x?.items)?x.items:null}catch{return null}}
 const GENRES=['Все жанры','Drum & Bass','Electronic','Dance','House','Techno','Dubstep','Ambient','Hip-Hop','Rock','Pop','Jazz','Classical'];
 const CACHE='wr-audius-discovery-v1',FAV='wr-audius-favorites-v1';
 function readCache():DiscoveryTrack[]{try{const x=JSON.parse(localStorage.getItem(CACHE)||'null');return Array.isArray(x?.items)?x.items:[]}catch{return[]}}
@@ -14,10 +17,34 @@ type Props={onPlay:(track:DiscoveryTrack)=>void;activeTrackId:string|null;playin
 export default function MusicLibrary({onPlay,activeTrackId,playing}:Props){
  const [tracks,setTracks]=useState<DiscoveryTrack[]>(readCache),[genre,setGenre]=useState(localStorage.getItem('wr-discovery-genre')||'Все жанры'),[query,setQuery]=useState(''),[loading,setLoading]=useState(false),[error,setError]=useState(''),[favorites,setFavorites]=useState<string[]>(readFav),[mode,setMode]=useState<'popular'|'recent'>('popular');
  const controller=useRef<AbortController|null>(null),request=useRef(0);
- const load=useCallback(async(term:string,g:string,sort:'popular'|'recent')=>{controller.current?.abort();const abort=new AbortController();controller.current=abort;const id=++request.current;setLoading(true);setError('');try{const params=new URLSearchParams({limit:'36',sort_method:sort==='recent'?'recent':'popular'});if(term.trim())params.set('query',term.trim());if(g!=='Все жанры')params.set('genre',g);const response=await fetch(API+'/tracks/search?'+params.toString(),{signal:abort.signal,headers:{Accept:'application/json'}});if(!response.ok)throw new Error('Audius HTTP '+response.status);const json=await response.json();const rows=Array.isArray(json?.data)?json.data:[];const items=rows.map(mapTrack).filter((x:DiscoveryTrack|null):x is DiscoveryTrack=>!!x);if(id!==request.current)return;setTracks(items);localStorage.setItem(CACHE,JSON.stringify({items}));if(!items.length)setError('В Audius пока не найдено доступных для воспроизведения треков. Попробуй другой запрос или жанр.');}catch(e){if(id===request.current&&!(e instanceof Error&&e.name==='AbortError'))setError('Не удалось связаться с музыкальным каталогом: '+(e instanceof Error?e.message:'ошибка сети'));}finally{if(id===request.current)setLoading(false)}},[]);
+ const load=useCallback(async(term:string,g:string,sort:'popular'|'recent')=>{
+  controller.current?.abort();const abort=new AbortController();controller.current=abort;const id=++request.current;
+  const key=cacheKey(term,g,sort),cached=readGenreCache(key);
+  if(cached){setTracks(cached);setLoading(false);setError('');}else{setLoading(true);setError('');}
+  try{
+   const params=new URLSearchParams({limit:'24',sort_method:sort==='recent'?'recent':'popular'});
+   if(term.trim())params.set('query',term.trim());
+   if(g!=='Все жанры')params.set('genre',g);
+   let json:any=null,lastError:unknown=null;
+   for(const host of APIS){
+    try{
+     const response=await fetch(host+'/tracks/search?'+params.toString(),{signal:AbortSignal.any([abort.signal,AbortSignal.timeout(6500)]),headers:{Accept:'application/json'}});
+     if(!response.ok)throw new Error('Audius HTTP '+response.status);
+     json=await response.json();break;
+    }catch(error){lastError=error;if(abort.signal.aborted)throw error;}
+   }
+   if(!json)throw lastError instanceof Error?lastError:new Error('Каталог недоступен');
+   const rows=Array.isArray(json?.data)?json.data:[];
+   const items=rows.map(mapTrack).filter((x:DiscoveryTrack|null):x is DiscoveryTrack=>!!x);
+   if(id!==request.current)return;
+   setTracks(items);localStorage.setItem(CACHE,JSON.stringify({items}));localStorage.setItem(key,JSON.stringify({items,updated:Date.now()}));
+   if(!items.length)setError('В этом жанре пока нет доступных треков. Попробуй другой жанр или поиск.');
+  }catch(e){if(id===request.current&&!(e instanceof Error&&e.name==='AbortError'))setError(cached?'Не удалось обновить каталог. Показаны сохранённые треки.':'Каталог Audius временно недоступен. Попробуй ещё раз.');}
+  finally{if(id===request.current)setLoading(false)}
+ },[]);
  useEffect(()=>{void load('',genre,mode);return()=>controller.current?.abort()},[load]);
  const submit=(e?:{preventDefault:()=>void})=>{e?.preventDefault();void load(query,genre,mode)};
- const chooseGenre=(g:string)=>{setGenre(g);localStorage.setItem('wr-discovery-genre',g);void load(query,g,mode)};
+ const chooseGenre=(g:string)=>{setGenre(g);localStorage.setItem('wr-discovery-genre',g);const cached=readGenreCache(cacheKey(query,g,mode));if(cached){setTracks(cached);setLoading(false);setError('');}void load(query,g,mode)};
  const toggleFavorite=(id:string)=>{const next=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];setFavorites(next);localStorage.setItem(FAV,JSON.stringify(next));};
  const visible=useMemo(()=>tracks.filter(t=>!favorites.includes('only')||favorites.includes(t.id)),[tracks,favorites]);
  return <section className="musicLibrary discovery">
