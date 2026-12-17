@@ -472,3 +472,37 @@ header{background:#0c1019a8;backdrop-filter:blur(18px);-webkit-backdrop-filter:b
 @media(max-width:900px){.musicGenreGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.musicLibraryHero{min-height:205px;padding:24px 20px}.musicLibraryDisc{width:85px;height:85px;margin:0}.musicLibraryDisc svg{width:64px}.musicLibraryStats{gap:14px}.musicLibraryStats b{font-size:16px}.musicLibraryToolbar{flex-wrap:wrap}.musicLibrarySearch{flex-basis:100%}.musicLibraryAdd{height:42px;width:100%}.musicTrackGrid{grid-template-columns:1fr}.musicGenreGrid{grid-template-columns:1fr 1fr}.musicGenreCard{min-height:106px;padding:11px}.musicGenreCard b{font-size:12px}.musicAddForm{padding:22px 18px}.musicFormRow{grid-template-columns:1fr 1fr;gap:8px}}
 @media(max-width:390px){.musicLibraryDisc{display:none}.musicGenreGrid{grid-template-columns:1fr}.musicLibraryStats{gap:10px}}
+
+
+/* Automatic music discovery */
+.discoveryHero{background:radial-gradient(ellipse at 82% 50%,#45306f 0,#211d3c 38%,#111722 82%)}
+.discoveryControls{display:flex;gap:10px;margin:24px 0 15px}
+.discoveryRefresh{display:flex;align-items:center;justify-content:center;gap:8px;min-width:118px;padding:0 15px;border:1px solid #7864a5;border-radius:11px;background:linear-gradient(145deg,#352b50,#1c2030);color:#e2d6ff;font-size:10px;font-weight:800;box-shadow:inset 0 1px #ffffff20,0 3px 0 #090b13}
+.discoveryRefresh:disabled{opacity:.65}
+.discoveryTabs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 18px}
+.discoveryTabs button{display:flex;align-items:center;gap:7px;padding:9px 13px;border:1px solid #2d3041;border-radius:10px;background:#121722;color:#aab0c1;font-size:10px;font-weight:700}
+.discoveryTabs button.active{border-color:#9078ce;background:#29223d;color:#e1d3ff}
+.discoveryNotice{margin:12px 0;padding:11px 14px;border:1px solid #725b44;border-radius:10px;background:#2b211b;color:#e8c99e;font-size:10px;line-height:1.6}
+.discoveryGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.discoveryCard{min-width:0;overflow:hidden;border:1px solid #2c3040;border-radius:13px;background:linear-gradient(145deg,#171b28,#10141d);transition:transform .18s,border-color .18s,box-shadow .18s}
+.discoveryCard:hover{transform:translateY(-3px);border-color:#7865a8;box-shadow:0 12px 28px #0005}
+.discoveryCover{position:relative;display:block;aspect-ratio:1/1;overflow:hidden;background:radial-gradient(circle at 30% 20%,#44335e,#172331 75%);color:#c7b1ff}
+.discoveryCover:before{content:"";position:absolute;inset:0;background:linear-gradient(145deg,#ffffff12,transparent 45%,#0005);z-index:1;pointer-events:none}
+.discoveryCover img{width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.discoveryCard:hover .discoveryCover img{transform:scale(1.045)}
+.discoveryCover span{position:absolute;left:9px;bottom:9px;z-index:2;padding:5px 8px;border:1px solid #ffffff25;border-radius:7px;background:#0b0e18c9;color:#e2d8fa;font:8px 'DM Mono';text-transform:uppercase}
+.discoveryInfo{padding:11px 12px 12px;min-width:0}
+.discoveryInfo>small,.discoveryInfo>b,.discoveryInfo>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.discoveryInfo>small{color:#a18bc9;font:8px 'DM Mono';margin-bottom:6px}
+.discoveryInfo>b{font-size:12px;line-height:1.4}
+.discoveryInfo>span{margin-top:5px;color:#a6adbd;font-size:10px}
+.discoveryCardActions{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-top:12px;padding-top:9px;border-top:1px solid #ffffff12}
+.discoveryCardActions a{display:flex;align-items:center;gap:5px;min-width:0;color:#c5afff;text-decoration:none;font-size:9px;font-weight:750}
+.discoveryCardActions button{width:31px;height:31px;flex:0 0 31px;display:grid;place-items:center;border:1px solid #35364a;border-radius:9px;background:#1a1e2b;color:#9da4b6}
+.discoveryCardActions button.saved{color:#ff83b3;border-color:#a34c79;background:#382034}
+.discoveryFootnote{margin:20px 0 4px;color:#7f8798;font-size:9px;line-height:1.7}
+.spin{animation:discoverySpin 1s linear infinite}
+@keyframes discoverySpin{to{transform:rotate(360deg)}}
+@media(max-width:1100px){.discoveryGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.discoveryGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.discoveryControls{gap:8px}.discoveryRefresh{min-width:104px;padding:0 10px}.discoveryInfo{padding:9px}.discoveryInfo>b{font-size:11px}}
+@media(max-width:420px){.discoveryGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.discoveryInfo>span{font-size:9px}.discoveryCardActions a{font-size:8px}.discoveryTabs{gap:6px}.discoveryTabs button{padding:8px 9px;font-size:9px}}
