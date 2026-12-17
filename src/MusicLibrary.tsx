@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Disc3, Search, Heart, RefreshCw, Play, Pause, AudioLines, Clock3, ChevronDown, ListPlus } from 'lucide-react';
 export type DiscoveryTrack={id:string;title:string;artist:string;duration:number;artwork:string;genre:string;plays:number;streamUrl:string;permalink:string};
 type AudiusTrack={id?:string;title?:string;user?:{name?:string};duration?:number;artwork?:{'150x150'?:string;'480x480'?:string;'1000x1000'?:string};genre?:string;play_count?:number;permalink?:string;is_stream_gated?:boolean;access?:string};
-const APIS=['https://discoveryprovider.audius.co/v1','https://api.audius.co/v1'],API=APIS[0],PAGE_SIZE=100,APP_NAME='WAVEROOM';
+const APIS=['https://discoveryprovider.audius.co/v1','https://discoveryprovider2.audius.co/v1','https://discoveryprovider3.audius.co/v1','https://discoveryprovider4.audius.co/v1','https://api.audius.co/v1'],API=APIS[0],PAGE_SIZE=100,APP_NAME='WAVEROOM';
 const CACHE='wr-audius-discovery-v2',FAV='wr-audius-favorites-v1';
 const cacheKey=(term:string,g:string,sort:string)=>CACHE+'-'+btoa(unescape(encodeURIComponent([term.trim().toLowerCase(),g,sort].join('|'))));
 function readGenreCache(key:string):DiscoveryTrack[]|null{try{const x=JSON.parse(localStorage.getItem(key)||'null');return Array.isArray(x?.items)?x.items:null}catch{return null}}
@@ -25,12 +25,12 @@ export default function MusicLibrary({onPlay,onAddToPlaylist,activeTrackId,playi
    if(!term.trim()&&sort==='popular'){params.set('time','week');if(g!=='Все жанры')params.set('genre',g);path='/tracks/trending?'+params.toString();}
    else{params.set('sort_method',sort==='recent'?'recent':'popular');if(term.trim())params.set('query',term.trim());if(g!=='Все жанры')params.set('genre',g);path='/tracks/search?'+params.toString();}
    let json:any=null,lastError:unknown=null;
-   for(const host of APIS){try{const response=await fetch(host+path,{signal:AbortSignal.any([abort.signal,AbortSignal.timeout(7000)]),headers:{Accept:'application/json'}});if(!response.ok)throw new Error('Audius HTTP '+response.status);json=await response.json();break;}catch(error){lastError=error;if(abort.signal.aborted)throw error;}}
-   if(!json)throw lastError instanceof Error?lastError:new Error('Каталог недоступен');
+   const attempts=APIS.map(async host=>{const response=await fetch(host+path,{signal:AbortSignal.any([abort.signal,AbortSignal.timeout(9000)]),headers:{Accept:'application/json'}});if(!response.ok)throw new Error(host+' · HTTP '+response.status);const body=await response.json();if(!Array.isArray(body?.data))throw new Error(host+' · неожиданный ответ API');return body;});
+   try{json=await Promise.any(attempts);}catch(error){lastError=error;if(abort.signal.aborted)throw abort.signal.reason;const reasons=(error as any)?.errors||[];throw new Error(reasons.map((x:unknown)=>x instanceof Error?x.message:String(x)).slice(0,3).join(' | ')||'Все серверы Audius недоступны');}
    const rows=Array.isArray(json?.data)?json.data:[],items=rows.map(mapTrack).filter((x:DiscoveryTrack|null):x is DiscoveryTrack=>!!x);if(id!==request.current)return;
    setTracks((previous:DiscoveryTrack[]):DiscoveryTrack[]=>{const merged:DiscoveryTrack[]=append?[...previous,...items]:items;const unique:DiscoveryTrack[]=merged.filter((track:DiscoveryTrack,index:number)=>merged.findIndex((other:DiscoveryTrack)=>other.id===track.id)===index);if(start===0){localStorage.setItem(CACHE,JSON.stringify({items:unique}));localStorage.setItem(key,JSON.stringify({items:unique,updated:Date.now()}));}return unique;});
    setOffset(start+rows.length);setHasMore(rows.length>=limit);if(!items.length&&start===0)setError('В этом жанре пока нет доступных треков. Попробуй другой жанр или поиск.');
-  }catch(e){if(id===request.current&&!(e instanceof Error&&e.name==='AbortError'))setError(cached?'Не удалось обновить каталог. Показаны сохранённые треки.':'Каталог Audius временно недоступен. Попробуй ещё раз.');}
+  }catch(e){if(id===request.current&&!(e instanceof Error&&e.name==='AbortError'))setError(cached?'Не удалось обновить каталог. Показаны сохранённые треки.':'Audius сейчас не отвечает: '+(e instanceof Error?e.message:'ошибка сети')+'. Проверь соединение и нажми обновить.');}
   finally{if(id===request.current){setLoading(false);setLoadingMore(false);}}
  },[]);
  useEffect(()=>{void load('',genre,mode);return()=>controller.current?.abort()},[load]);
