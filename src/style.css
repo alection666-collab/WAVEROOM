@@ -209,3 +209,20 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .settingsCard b{font-size:15px;color:#eee8ff}
 .settingsCard p{margin:7px 0 0;color:#9da6b7;font-size:12px;line-height:1.6}
 @media(max-width:600px){.genreAuditResults{max-height:280px}.auditSummary{flex-wrap:wrap}.auditSummary>span{font-size:10px}.settingsCard{align-items:flex-start;flex-direction:column;padding:17px}.settingsCard .installAppButton{width:100%}}
+
+
+/* Per-subgenre live refresh and station protection */
+.genreRefreshBar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:18px 0;padding:15px 18px;border:1px solid #8e70ff45;border-radius:14px;background:linear-gradient(110deg,#26213d,#171b29);box-shadow:0 10px 24px #0002}
+.genreRefreshBar>div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.genreRefreshBar b{font-size:14px;color:#f1eaff}
+.genreRefreshBar small{font-size:11px;color:#a8a2ba}
+.genreRefreshBar>button{display:flex;align-items:center;justify-content:center;gap:8px;flex-shrink:0;padding:11px 16px;border:1px solid #9a7aff88;border-radius:10px;background:linear-gradient(135deg,#7956e8,#5339b7);color:white;font-weight:700;box-shadow:0 5px 0 #352477,0 8px 18px #0003;transition:transform .18s,filter .18s}
+.genreRefreshBar>button:hover:not(:disabled){filter:brightness(1.13);transform:translateY(-2px)}
+.genreRefreshBar>button:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px 0 #352477}
+.genreRefreshBar>button:disabled{opacity:.6;cursor:wait}
+.stationProtect{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;position:relative;cursor:pointer}
+.stationProtect input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.stationProtect span{width:25px;height:25px;display:grid;place-items:center;border:1px solid #697386;border-radius:8px;color:transparent;background:#171c28;font-size:16px;font-weight:900;transition:all .16s}
+.stationProtect input:checked+span{color:#071b13;background:#63e6a3;border-color:#63e6a3;box-shadow:0 0 14px #63e6a355}
+.stationProtect input:focus-visible+span{outline:2px solid #bba8ff;outline-offset:3px}
+@media(max-width:600px){.genreRefreshBar{align-items:stretch;flex-direction:column}.genreRefreshBar>button{width:100%}}
