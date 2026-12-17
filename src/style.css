@@ -341,3 +341,13 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 }
 @media(max-width:600px){.playbtn{width:50px;height:50px}.controls>div{gap:12px}.playerVisualizer{max-width:150px;height:34px}.fullControls .playbtn{width:68px;height:68px}.fullEqPanel{padding:12px}}
 @media(prefers-reduced-motion:reduce){.fullDisc:after,.playerVisualizer.activeBars,.fullWave.activeBars{animation:none!important}}
+
+
+/* Compact, collapsed catalog diagnostics in settings */
+.catalogTools{margin-top:14px;padding:12px 15px;border:1px solid var(--line,#29313b);border-radius:12px;background:rgba(255,255,255,.018)}
+.catalogTools summary{cursor:pointer;color:var(--muted,#929aa6);font-size:12px;font-weight:650;list-style-position:inside}
+.catalogTools[open] summary{color:#d8d0f0}
+.catalogToolsBody{padding-top:12px;display:grid;gap:10px}
+.catalogToolsBody p{margin:0;color:var(--muted,#929aa6);font-size:12px;line-height:1.5}
+.catalogToolsBody>button{justify-self:start;border:1px solid #554879;border-radius:9px;padding:9px 13px;background:#211d32;color:#d8ccff;font-size:12px;font-weight:700;cursor:pointer}
+.catalogTools .genreAuditResults{margin:4px 0 0;padding:12px}
