@@ -253,3 +253,13 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 @media(max-width:700px){.genres{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.genre{height:132px}.taglist{grid-template-columns:repeat(2,minmax(0,1fr))}.taglist .subgenreCard{min-height:104px;padding:11px}}
 @media(max-width:600px){.player{height:116px;padding:0 10px;grid-template-columns:minmax(0,1fr) auto;gap:4px}.now{grid-column:1;grid-row:1}.playerCenter{grid-column:1;grid-row:2;flex-direction:row;justify-content:flex-start;gap:9px}.playerCenter .controls{width:auto}.playerCenter .controls>div{gap:9px}.playerCenter .controls>small{display:none}.playerVisualizer{width:72px;height:20px}.volume{grid-column:2;grid-row:1 / span 2;gap:5px}.volume input{width:55px}.volume>small{display:none}.playerEqPanel{right:8px;bottom:122px}.shell{padding-bottom:124px}}
 @media(max-width:420px){.taglist{grid-template-columns:1fr}.playerVisualizer{display:none}.volume input{width:42px}}
+
+/* Clear live playback feedback in the station list */
+.station.is-playing{border-color:#65d6a0;background:linear-gradient(110deg,#142c2a,#171b29);box-shadow:inset 3px 0 #65d6a0,0 0 0 1px #65d6a033}
+.station.is-playing .stationlogo{outline:1px solid #65d6a0;outline-offset:2px}
+.station.is-playing .stationlogo img{opacity:.42}
+.stationLive{display:flex;align-items:center;gap:3px;background:#65d6a0;color:#071b13}
+.stationLive svg{animation:stationPulse 1s ease-in-out infinite}
+.stationConnecting{position:absolute;inset:auto 3px 3px auto;display:flex;align-items:center;gap:3px;padding:3px 5px;border-radius:4px;background:#e8b86b;color:#211707;font:700 7px 'DM Mono';letter-spacing:.3px}
+.station.is-connecting{border-color:#e8b86b66}
+@keyframes stationPulse{0%,100%{opacity:.45;transform:scaleY(.7)}50%{opacity:1;transform:scaleY(1.15)}}
