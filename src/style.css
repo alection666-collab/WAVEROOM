@@ -594,3 +594,44 @@ header{background:#0c1019a8;backdrop-filter:blur(18px);-webkit-backdrop-filter:b
 @media(max-width:600px){.userPlaylistsHeading{align-items:flex-start;flex-direction:column}.userPlaylistsHeading>button{width:100%}.playlistDialog{padding:23px 18px}.userPlaylist{padding:12px}}
 
 .repeatTrackButton{color:#a7a4b7;transition:color .18s,background .18s,border-color .18s}.repeatTrackButton.active{color:#d5c1ff!important;background:#392d55!important;border-color:#a88bff!important;box-shadow:0 0 0 2px #a88bff22}.fullControls .repeatTrackButton{width:42px;height:42px}.controls>div{display:flex;align-items:center;gap:8px}
+
+
+/* Refined mini-player transport alignment and real track waveform */
+.player .playerCenter{min-width:0;gap:4px}
+.player .controls{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.player .controls>div{display:flex;align-items:center;justify-content:center;gap:12px;min-height:42px}
+.player .controls .icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;padding:0;border-radius:12px}
+.player .controls .icon svg{width:18px;height:18px}
+.player .controls .playbtn{width:43px;height:43px;flex:0 0 43px;display:grid;place-items:center;padding:0;border-radius:15px}
+.player .controls .playbtn svg{width:21px;height:21px}
+.player .controls>small{display:flex;align-items:center;justify-content:center;gap:6px;line-height:1}
+.player.hasDiscoveryTrack{height:104px;grid-template-columns:minmax(0,1fr) minmax(230px,1.35fr) minmax(42px,.35fr);padding-top:7px;padding-bottom:7px}
+.player.hasDiscoveryTrack .playerCenter{gap:1px}
+.player.hasDiscoveryTrack .controls{gap:0}
+.player.hasDiscoveryTrack .controls>div{min-height:38px;gap:10px}
+.player.hasDiscoveryTrack .controls .icon{width:32px;height:32px;flex-basis:32px}
+.player.hasDiscoveryTrack .controls .playbtn{width:38px;height:38px;flex-basis:38px}
+.miniTrackWaveform{position:relative;width:min(100%,520px);height:31px;padding:0 1px;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;overflow:hidden}
+.miniTrackWaveBars{height:22px;display:flex;align-items:center;justify-content:space-between;gap:2px;overflow:hidden}
+.miniTrackWaveBars i{display:block;flex:1;min-width:1px;border-radius:2px;background:linear-gradient(180deg,#d9caff,#9879e5);box-shadow:0 0 5px #a98bff38;transition:opacity .08s}
+.miniTrackWaveTimes{display:flex;justify-content:space-between;color:#9299aa;font:7px 'DM Mono';line-height:8px}
+.fullTrackWaveform{overflow:hidden}
+.fullTrackWaveBars{position:relative}
+.fullTrackWaveBars i{min-height:3px}
+.waveformPlayhead{position:absolute;z-index:1;top:0;bottom:0;width:2px;border-radius:2px;background:#fff;box-shadow:0 0 8px #c9b5ff,0 0 2px #fff;pointer-events:none;transform:translateX(-1px)}
+.fullTrackWaveform input{z-index:3}
+@media(max-width:760px){
+ .player.hasDiscoveryTrack{height:100px;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) 40px;padding:6px 9px;gap:5px}
+ .player.hasDiscoveryTrack .controls>div{gap:5px}
+ .player.hasDiscoveryTrack .controls .icon{width:29px;height:32px;flex-basis:29px}
+ .player.hasDiscoveryTrack .controls .playbtn{width:36px;height:36px;flex-basis:36px}
+ .player.hasDiscoveryTrack .controls .icon svg{width:16px;height:16px}
+ .miniTrackWaveform{height:27px}
+ .miniTrackWaveBars{height:19px}
+}
+@media(max-width:420px){
+ .player.hasDiscoveryTrack{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) 34px;padding-left:6px;padding-right:6px}
+ .player.hasDiscoveryTrack .controls>div{gap:2px}
+ .player.hasDiscoveryTrack .controls .icon{width:26px;height:30px;flex-basis:26px}
+ .player.hasDiscoveryTrack .controls .playbtn{width:34px;height:34px;flex-basis:34px}
+}
