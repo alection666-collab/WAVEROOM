@@ -226,3 +226,30 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .stationProtect input:checked+span{color:#071b13;background:#63e6a3;border-color:#63e6a3;box-shadow:0 0 14px #63e6a355}
 .stationProtect input:focus-visible+span{outline:2px solid #bba8ff;outline-offset:3px}
 @media(max-width:600px){.genreRefreshBar{align-items:stretch;flex-direction:column}.genreRefreshBar>button{width:100%}}
+
+/* Home genre discovery, unified subgenre cards and integrated player EQ */
+.taglist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.taglist .subgenreCard{position:relative;min-height:112px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:8px;padding:13px 14px;border:1px solid #38334f;border-radius:12px;background:linear-gradient(145deg,#29203e,#151b28);color:#e9e1ff;text-align:left;box-shadow:0 4px 0 #090b12,0 10px 20px #0003}
+.taglist .subgenreCard:nth-child(4n+2){background:linear-gradient(145deg,#192b46,#151b28)}
+.taglist .subgenreCard:nth-child(4n+3){background:linear-gradient(145deg,#3b203b,#171723)}
+.taglist .subgenreCard:nth-child(4n+4){background:linear-gradient(145deg,#183a42,#121923)}
+.taglist .subgenreCard small{font:8px 'DM Mono';letter-spacing:1px;color:#a79abb}
+.taglist .subgenreCard>svg{position:absolute;right:13px;top:31px;width:25px;height:25px;color:#c1a8ff77}
+.taglist .subgenreCard b{font-size:13px;max-width:85%}
+.taglist .subgenreCard i{position:absolute;right:13px;bottom:12px;color:#bba7ff;font-style:normal}
+.taglist .subgenreCard.mainGenreTag{background:linear-gradient(145deg,#7657c7,#40316f);border-color:#a78bfa;color:#fff}
+.player{grid-template-columns:minmax(0,1fr) minmax(190px,1.15fr) minmax(0,1fr);height:104px}
+.playerCenter{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0}
+.playerCenter .controls{width:100%}
+.playerVisualizer{height:25px;display:flex;align-items:center;justify-content:center;gap:3px;max-width:190px;width:100%;overflow:hidden;opacity:.82}
+.playerVisualizer i{display:block;width:4px;min-height:3px;border-radius:5px;background:linear-gradient(180deg,#c7b5ff,#6f8cff);transition:height 90ms linear}
+.playerEqPanel{position:absolute;right:22px;bottom:112px;width:min(410px,calc(100vw - 28px));padding:16px;border:1px solid #51466f;border-radius:16px;background:radial-gradient(ellipse at 10% 0%,#30264b,#171b29 60%,#10141e);box-shadow:0 20px 70px #000c;z-index:60}
+.playerEqHeading{display:flex;align-items:center;justify-content:space-between;color:#eee8ff;font-size:13px}
+.playerEqHeading button{width:28px;height:28px;border:1px solid #ffffff18;border-radius:8px;background:#ffffff0b;color:#c9c1dd}
+.playerEqPanel .eqTop{margin:12px 0}
+.playerEqPanel .eqBands{padding:12px 8px;gap:5px}
+.playerEqPanel .eqBand input{height:105px}
+.playerEqPanel .eqPresets{margin:12px 0 0;gap:5px}
+@media(max-width:700px){.genres{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.genre{height:132px}.taglist{grid-template-columns:repeat(2,minmax(0,1fr))}.taglist .subgenreCard{min-height:104px;padding:11px}}
+@media(max-width:600px){.player{height:116px;padding:0 10px;grid-template-columns:minmax(0,1fr) auto;gap:4px}.now{grid-column:1;grid-row:1}.playerCenter{grid-column:1;grid-row:2;flex-direction:row;justify-content:flex-start;gap:9px}.playerCenter .controls{width:auto}.playerCenter .controls>div{gap:9px}.playerCenter .controls>small{display:none}.playerVisualizer{width:72px;height:20px}.volume{grid-column:2;grid-row:1 / span 2;gap:5px}.volume input{width:55px}.volume>small{display:none}.playerEqPanel{right:8px;bottom:122px}.shell{padding-bottom:124px}}
+@media(max-width:420px){.taglist{grid-template-columns:1fr}.playerVisualizer{display:none}.volume input{width:42px}}
