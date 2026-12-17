@@ -28,6 +28,27 @@ function uniqueStations(groups:Station[][]):Station[]{
  const seen=new Set<string>();
  return groups.flat().filter(s=>!seen.has(s.stationuuid)&&!!seen.add(s.stationuuid));
 }
+const RECORD_CHANNELS:Station[]=[
+ ['liquid-funk','Liquid Funk','liquid funk, drum and bass','liquidfunk'],
+ ['neurofunk','Neurofunk','neurofunk, drum and bass','neurofunk'],
+ ['jungle','Jungle','jungle, drum and bass','jungle'],
+ ['dubstep','Dubstep','dubstep','dub'],
+ ['deep','Deep','deep house, house','deep'],
+ ['tech-house','Tech House','tech house, house','techouse'],
+ ['afro-house','Afro House','afro house, house','afrohouse'],
+ ['techno','Techno','techno','techno'],
+ ['ambient','Ambient','ambient','ambient'],
+ ['chillout','Chill-Out','chillout, downtempo','chil'],
+ ['breaks','Breaks','breaks, electronic','brks'],
+ ['discofunk','Disco/Funk','disco, funk, soul','discofunk'],
+ ['reggae','Reggae','reggae','reggae'],
+ ['trance','Trancemission','trance, uplifting trance','tm'],
+ ['progressive','Progressive','progressive house, progressive','progressive'],
+ ['record','Record','electronic, dance','rr_main']
+].map(([id,name,tags,slug])=>({stationuuid:'record-'+id,name:'Radio Record — '+name,country:'Russia',countrycode:'RU',tags:tags+', radio record',url_resolved:'https://radiorecord.hostingradio.ru/'+slug+'96.aacp',favicon:'https://radiorecord.ru/favicon.ico',bitrate:96,codec:'AAC',clickcount:1000000000} as Station));
+const RECORD_GENRES:Record<string,string[]>={
+ 'Liquid Funk':['liquid-funk'],'Neurofunk':['neurofunk'],'Jungle':['jungle'],'Dubstep':['dubstep'],'Deep House':['deep'],'Tech House':['tech-house'],'Afro House':['afro-house'],'Techno':['techno'],'Ambient':['ambient'],'Dark Ambient':['ambient'],'Downtempo':['chillout'],'Chillout':['chillout'],'Disco & Funk':['discofunk'],'Funk':['discofunk'],'Nu Disco':['discofunk'],'Reggae':['reggae'],'Roots Reggae':['reggae'],'Trance':['trance'],'Uplifting Trance':['trance'],'Progressive House':['progressive'],'Progressive Trance':['progressive'],'Drum & Bass':['liquid-funk','neurofunk','jungle']
+};
 const GENRE_TERMS:Record<string,string[]>={
  'Drum & Bass':['drum and bass','drum & bass','drum n bass','dnb'],
  'Liquid Funk':['liquid funk','liquid dnb','liquid drum and bass','liquid drum & bass'],
@@ -119,13 +140,14 @@ async function findStationsByGenre(term:string):Promise<Station[]>{
    fetchStationSearch({tagList:'intelligent,dnb'})
   );
  }
+ const recordMatches=RECORD_CHANNELS.filter(station=>(RECORD_GENRES[term]||[]).some(id=>station.stationuuid==='record-'+id));
  const settled=await Promise.allSettled(requests);
  const successful=settled.filter((r):r is PromiseFulfilledResult<Station[]>=>r.status==='fulfilled');
- if(!successful.length)throw new Error('Radio Browser API недоступен');
+ if(!successful.length&&!recordMatches.length)throw new Error('Radio Browser API недоступен');
  const candidates=uniqueStations(successful.map(r=>r.value)).sort((a,b)=>(Number((b as any).clickcount)||0)-(Number((a as any).clickcount)||0));
- return candidates.filter(station=>{
+ return uniqueStations([candidates,recordMatches]).filter(station=>{
   const tags=(station.tags||'').split(',').map(normTag).filter(Boolean);
-  const directMatch=tags.some(tag=>aliases.includes(tag));
+  const directMatch=tags.some(tag=>aliases.includes(tag)) || recordMatches.some(record=>record.stationuuid===station.stationuuid);
   const atmosphericDnbMatch=term==='Atmospheric DnB'
    && tags.some(tag=>['atmospheric','intelligent','ambient','intelligent dnb','atmospheric dnb','atmospheric drum and bass','ambient drum and bass'].includes(tag))
    && tags.some(tag=>['drum and bass','drum n bass','dnb','drum bass'].includes(tag));
