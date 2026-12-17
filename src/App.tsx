@@ -18,7 +18,7 @@ async function radioFetch(path:string):Promise<Response>{
 }
 const stationSearchCache=new Map<string,{expires:number;data:Station[]}>();
 async function fetchStationSearch(params:Record<string,string>):Promise<Station[]>{
- const normalized={...params,limit:'120',hidebroken:'true',lastcheckok:'true',bitrateMin:'192',order:'clickcount',reverse:'true'};
+ const normalized={...params,limit:'120',hidebroken:'true',lastcheckok:'true',bitrateMin:params.bitrateMin??'192',order:'clickcount',reverse:'true'};
  const cacheKey=JSON.stringify(Object.entries(normalized).sort(([a],[b])=>a.localeCompare(b)));
  const cached=stationSearchCache.get(cacheKey);
  if(cached&&cached.expires>Date.now())return cached.data;
@@ -29,7 +29,7 @@ async function fetchStationSearch(params:Record<string,string>):Promise<Station[
  // WAVEROOM is hosted over HTTPS: HTTP audio streams are blocked by browsers as mixed content.
  // Keep only recently checked, online HTTPS streams to avoid dead cards and failed playback.
  const stations=data.filter((s:Station)=>{
-  if(!s.url_resolved||Number(s.bitrate)<192)return false;
+  if(!s.url_resolved||Number(s.bitrate)<Number(normalized.bitrateMin||0))return false;
   try{return new URL(s.url_resolved).protocol==='https:';}catch{return false;}
  });
  stationSearchCache.set(cacheKey,{expires:Date.now()+60_000,data:stations});
@@ -57,6 +57,11 @@ const RECORD_CHANNELS:Station[]=[
  ['progressive','Progressive','progressive house, progressive','progressive'],
  ['record','Record','electronic, dance','rr_main']
 ].map(([id,name,tags,slug])=>({stationuuid:'record-'+id,name:'Radio Record — '+name,country:'Russia',countrycode:'RU',tags:tags+', radio record',url_resolved:'https://radiorecord.hostingradio.ru/'+slug+'96.aacp',fallbackUrls:id==='record'?['https://icecast-record.cdnvideo.ru/record']:[],favicon:'https://radiorecord.ru/favicon.ico',bitrate:96,codec:'AAC',clickcount:1000000000} as Station));
+// Curated Liquid DnB stations with direct HTTPS stream URLs. HTTP-only listings are
+// intentionally excluded because GitHub Pages is HTTPS and browsers block mixed audio.
+const LIQUID_CURATED:Station[]=[
+ {stationuuid:'liquid-different-drumz',name:'Different Drumz DnB Radio',country:'United Kingdom',countrycode:'GB',tags:'liquid dnb, drum and bass, soulful, deep, rolling',url_resolved:'https://differentdrumz.radioca.st/stream',favicon:'https://www.differentdrumz.co.uk/favicon.ico',bitrate:128,codec:'MP3',clickcount:900000}
+];
 const RECORD_GENRES:Record<string,string[]>={
  'Liquid Funk':['liquid-funk'],'Neurofunk':['neurofunk'],'Jungle':['jungle'],'Dubstep':['dubstep'],'Deep House':['deep'],'Tech House':['tech-house'],'Afro House':['afro-house'],'Techno':['techno'],'Ambient':['ambient'],'Dark Ambient':['ambient'],'Downtempo':['chillout'],'Chillout':['chillout'],'Disco & Funk':['discofunk'],'Funk':['discofunk'],'Nu Disco':['discofunk'],'Reggae':['reggae'],'Roots Reggae':['reggae'],'Trance':['trance'],'Uplifting Trance':['trance'],'Progressive House':['progressive'],'Progressive Trance':['progressive'],'Drum & Bass':['liquid-funk','neurofunk','jungle']
 };
@@ -141,7 +146,7 @@ const normTag=(value:string)=>value.toLowerCase().normalize('NFKD').replace(/[\u
 async function findStationsByGenre(term:string):Promise<Station[]>{
  const aliases=(GENRE_TERMS[term]||[term.toLowerCase()]).map(normTag).filter(Boolean);
  // Exact tags prevent unrelated genres from leaking into the results.
- const requests:Promise<Station[]>[]=aliases.map(tag=>fetchStationSearch({tag,tagExact:'true'}));
+ const requests:Promise<Station[]>[]=aliases.map(tag=>fetchStationSearch({tag,tagExact:'true',...(term==='Liquid Funk'?{bitrateMin:'0'}:{})}));
  if(term==='Atmospheric DnB'){
   requests.push(
    fetchStationSearch({tagList:'atmospheric,drum and bass'}),
@@ -152,11 +157,12 @@ async function findStationsByGenre(term:string):Promise<Station[]>{
   );
  }
  const recordMatches=RECORD_CHANNELS.filter(station=>(RECORD_GENRES[term]||[]).some(id=>station.stationuuid==='record-'+id));
+ const curatedMatches=term==='Liquid Funk'?LIQUID_CURATED:[];
  const settled=await Promise.allSettled(requests);
  const successful=settled.filter((r):r is PromiseFulfilledResult<Station[]>=>r.status==='fulfilled');
- if(!successful.length&&!recordMatches.length)throw new Error('Radio Browser API недоступен');
+ if(!successful.length&&!recordMatches.length&&!curatedMatches.length)throw new Error('Radio Browser API недоступен');
  const candidates=uniqueStations(successful.map(r=>r.value)).sort((a,b)=>(Number((b as any).clickcount)||0)-(Number((a as any).clickcount)||0));
- return uniqueStations([candidates,recordMatches]).filter(station=>{
+ return uniqueStations([candidates,recordMatches,curatedMatches]).filter(station=>{
   const tags=(station.tags||'').split(',').map(normTag).filter(Boolean);
   const directMatch=tags.some(tag=>aliases.includes(tag)) || recordMatches.some(record=>record.stationuuid===station.stationuuid);
   const atmosphericDnbMatch=term==='Atmospheric DnB'
