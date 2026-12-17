@@ -231,6 +231,12 @@ export default function App(){
  useEffect(()=>{localStorage.setItem('wr-eq-values',JSON.stringify(eqValues));eqFilters.current.forEach((filter,i)=>{if(filter)filter.gain.setTargetAtTime(eqEnabled?eqValues[i]||0:0,audioContext.current?.currentTime||0,.04);});},[eqValues,eqEnabled]);
  useEffect(()=>{if(audio.current){audio.current.volume=volume/100;audio.current.muted=muted;}},[volume,muted]);
  useEffect(()=>{
+  if(!playing)return;
+  const protectPlayback=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue='';};
+  window.addEventListener('beforeunload',protectPlayback);
+  return()=>window.removeEventListener('beforeunload',protectPlayback);
+ },[playing]);
+ useEffect(()=>{
   if(!playing){cancelAnimationFrame(visualFrame.current);setVisualLevels(Array.from({length:28},(_,i)=>.08+Math.abs(Math.sin(i*.7+stationSeed%17))*.12));return;}
   let alive=true;const data=analyser.current?new Uint8Array(analyser.current.frequencyBinCount):null;
   const tick=()=>{if(!alive)return;if(analyser.current&&data){analyser.current.getByteFrequencyData(data);const count=28;const levels=Array.from({length:count},(_,i)=>{const bin=Math.min(data.length-1,Math.floor(Math.pow(i/count,1.65)*data.length));return Math.max(.06,data[bin]/255);});setVisualLevels(levels);}else{const t=performance.now()/1000;setVisualLevels(Array.from({length:28},(_,i)=>.12+Math.abs(Math.sin(t*(2.2+(stationSeed%9)*.13)+i*.61+stationSeed%31))*.45));}visualFrame.current=requestAnimationFrame(tick);};
