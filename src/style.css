@@ -139,3 +139,50 @@
   .player{height:62px}
   .shell{padding-bottom:68px}
 }
+
+
+/* WAVEROOM immersive UI: motion, depth and tactile controls */
+:root{--accent:#b29aff;--accent2:#6f8cff;--panel-glow:#a78bfa22}
+button{transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease,background .22s ease,border-color .22s ease,color .22s ease;transform-style:preserve-3d}
+button:active{transform:translateY(2px) scale(.975)}
+.nav,.genreAuditBar button,.taglist button,.eqPresets button,.eqToggle,.playbtn,.station,.genre{box-shadow:0 3px 0 #05060a,0 8px 18px #0003}
+.nav:hover,.genre:hover,.station:hover{transform:translateY(-3px);box-shadow:0 5px 0 #080910,0 15px 28px #0006}
+.nav.active{box-shadow:inset 0 1px #ffffff12,0 4px 0 #080910,0 10px 22px #0005}
+.playbtn{box-shadow:0 4px 0 #66529d,0 9px 22px #9d7cff44}
+.playbtn:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 7px 0 #66529d,0 16px 30px #9d7cff66}
+.station{transition:transform .24s ease,border-color .24s ease,background .24s ease,box-shadow .24s ease}
+.station.selected{box-shadow:inset 3px 0 #b29aff,0 0 0 1px #a78bfa33,0 10px 28px #9473ff13}
+.genre{transition:transform .3s cubic-bezier(.2,.8,.2,1),filter .3s ease,box-shadow .3s ease}
+.genre:hover{filter:brightness(1.18)}
+.genre:before{content:"";position:absolute;inset:-70% auto auto -35%;width:70%;height:220%;background:linear-gradient(100deg,transparent,#ffffff0b,transparent);transform:rotate(25deg) translateX(-140%);transition:transform .65s ease}
+.genre:hover:before{transform:rotate(25deg) translateX(260%)}
+.content{animation:contentIn .42s ease both}
+@keyframes contentIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.sidebar,.queue{box-shadow:inset 0 1px #ffffff05}
+.player{backdrop-filter:blur(18px);background:linear-gradient(110deg,#141722f2,#10131cf5);box-shadow:0 -12px 40px #0005}
+.mini{box-shadow:0 5px 18px #8f72ff22;transition:transform .3s ease}
+.player:hover .mini{transform:scale(1.04) rotate(-2deg)}
+.search:focus-within{border-color:#9c83e9;box-shadow:0 0 0 3px #a78bfa18}
+input[type=range]{accent-color:#b29aff;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #bba7ff;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+/* Five-band parametric player equalizer */
+.eqBackdrop{position:fixed;z-index:50;inset:0;display:grid;place-items:center;padding:18px;background:#05060bd9;backdrop-filter:blur(12px);animation:modalFade .2s ease}
+.eqPanel{position:relative;width:min(620px,100%);padding:30px;border:1px solid #4d426b;border-radius:20px;background:radial-gradient(ellipse at 10% 0%,#30264b,#171b29 55%,#10141e);box-shadow:0 28px 100px #000c,0 0 50px #9874ff16;animation:modalPop .24s cubic-bezier(.2,.8,.2,1)}
+.eqPanel h2{margin:10px 0 5px;font-size:clamp(25px,5vw,34px);letter-spacing:-1px}
+.eqPanel>p{margin:0;color:#929bad;font-size:12px}
+.eqClose{position:absolute;right:17px;top:17px;width:36px;height:36px;border:1px solid #ffffff12;border-radius:10px;background:#ffffff08;color:#aab1bf;display:grid;place-items:center}
+.eqTop{display:flex;align-items:center;justify-content:space-between;margin:25px 0 18px;padding:12px 14px;border:1px solid #ffffff12;border-radius:11px;background:#ffffff06;font-size:11px}
+.eqToggle{min-width:55px;padding:8px 12px;border:1px solid #454052;border-radius:8px;background:#242332;color:#929bad;font:700 10px 'DM Mono'}
+.eqToggle.on{background:#b29aff;color:#171321;border-color:#b29aff;box-shadow:0 3px 0 #69559c,0 7px 15px #9d7cff33}
+.eqBands{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px;padding:22px 15px 18px;border:1px solid #ffffff12;border-radius:14px;background:linear-gradient(180deg,#0d111b,#191827)}
+.eqBand{display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0}
+.eqBand>b{font:10px 'DM Mono';color:#c6b5ff}
+.eqBand input{appearance:slider-vertical;-webkit-appearance:slider-vertical;writing-mode:vertical-lr;direction:rtl;width:28px;height:145px;accent-color:#b29aff}
+.eqBand small{font:9px 'DM Mono';color:#9ba3b4;white-space:nowrap}
+.eqPresets{display:flex;gap:9px;margin:17px 0}
+.eqPresets button{flex:1;padding:10px 7px;border:1px solid #49405f;border-radius:9px;background:linear-gradient(180deg,#302944,#1c1c2b);color:#cbbcff;font-size:10px;font-weight:800;box-shadow:0 3px 0 #0b0c13,0 7px 14px #0004}
+.eqPresets button:hover{transform:translateY(-2px);border-color:#a78bfa;background:#3a3152}
+.eqNote{display:block;color:#788294;font-size:9px;line-height:1.6}
+@media(max-width:520px){.eqPanel{padding:25px 17px 18px;border-radius:16px}.eqBands{gap:4px;padding:18px 7px 14px}.eqBand input{height:125px;width:24px}.eqBand small{font-size:8px}.eqBand>b{font-size:9px}.eqPresets{gap:5px}.eqPresets button{font-size:9px;padding:9px 4px}}
