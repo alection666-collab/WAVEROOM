@@ -516,7 +516,7 @@ header{background:#0c1019a8;backdrop-filter:blur(18px);-webkit-backdrop-filter:b
 .discoveryInfo>small{display:flex;align-items:center;gap:5px}
 
 /* SoundCloud-style waveform + seek controls for Audius tracks */
-.player.hasDiscoveryTrack{height:132px;grid-template-columns:minmax(0,1fr) minmax(220px,1.25fr) minmax(0,1fr);padding-top:8px;padding-bottom:7px}
+.player.hasDiscoveryTrack{height:88px;grid-template-columns:minmax(0,1fr) minmax(220px,1.25fr) minmax(0,1fr);padding-top:7px;padding-bottom:7px}
 .playerCenter{min-width:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .trackWaveformMini{position:relative;width:min(100%,520px);height:57px;padding:0 2px 12px}
 .trackWaveformBars{height:40px;display:flex;align-items:center;justify-content:space-between;gap:2px;overflow:hidden;pointer-events:none}
@@ -529,14 +529,11 @@ header{background:#0c1019a8;backdrop-filter:blur(18px);-webkit-backdrop-filter:b
 .fullTrackWaveBars i{display:block;flex:1;min-width:1px;border-radius:2px;background:linear-gradient(180deg,#cbb6ff,#8b70d4);transition:opacity .12s}
 .fullTrackWaveform input{height:calc(100% - 15px)}
 @media(max-width:760px){
- .player.hasDiscoveryTrack{height:146px;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) 42px;padding:8px 10px 7px;gap:4px}
+ .player.hasDiscoveryTrack{height:92px;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) 42px;padding:7px 10px;gap:4px}
  .player.hasDiscoveryTrack .now{gap:7px}
  .player.hasDiscoveryTrack .mini{width:35px;height:35px}
  .player.hasDiscoveryTrack .now b{font-size:9px}
  .player.hasDiscoveryTrack .now small{font-size:7px}
- .player.hasDiscoveryTrack .trackWaveformMini{height:54px}
- .player.hasDiscoveryTrack .trackWaveformBars{height:36px}
- .player.hasDiscoveryTrack .trackWaveformMini input{height:37px}
  .player.hasDiscoveryTrack .playerCenter{gap:1px}
  .player.hasDiscoveryTrack .controls>div{gap:7px}
  .player.hasDiscoveryTrack .controls .icon{padding:4px}
@@ -546,7 +543,6 @@ header{background:#0c1019a8;backdrop-filter:blur(18px);-webkit-backdrop-filter:b
 @media(max-width:420px){
  .player.hasDiscoveryTrack{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) 36px;padding-left:7px;padding-right:7px}
  .player.hasDiscoveryTrack .nowQuality{display:none}
- .player.hasDiscoveryTrack .trackWaveformBars{gap:1px}
  .player.hasDiscoveryTrack .controls .icon svg{width:14px}
  .player.hasDiscoveryTrack .volume .muteButton{width:32px;height:32px}
 }
