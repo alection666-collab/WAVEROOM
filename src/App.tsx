@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Activity, AudioLines, Heart, History, Home, ListMusic, Radio, Search, Settings2, SkipBack, SkipForward, Play, Pause, Volume2, VolumeX, Waves, Signal, LoaderCircle, Maximize2, X, Plus, SlidersHorizontal, ListPlus, Download } from 'lucide-react';
 
-type Station={stationuuid:string;name:string;country:string;countrycode?:string;tags:string;url_resolved:string;favicon:string;bitrate:number;codec:string;lastcheckok?:boolean};
+type Station={stationuuid:string;name:string;country:string;countrycode?:string;tags:string;url_resolved:string;favicon:string;bitrate:number;codec:string;lastcheckok?:number|boolean;lastchecktime_iso8601?:string;hls?:number;clickcount?:number};
 type GenreAuditRow={name:string;count:number;status:'found'|'empty'|'error'};
 type Genre={name:string;sub:string;tag:string;detail:string[]};
 const API_HOSTS=['https://de1.api.radio-browser.info/json','https://nl1.api.radio-browser.info/json'];
@@ -9,19 +9,31 @@ async function radioFetch(path:string):Promise<Response>{
  let lastError:unknown;
  for(const host of API_HOSTS){
   try{
-   const response=await fetch(host+path,{headers:{'Accept':'application/json','User-Agent':'WAVEROOM/0.2.0'}});
+   const response=await fetch(host+path,{headers:{'Accept':'application/json','User-Agent':'WAVEROOM/0.2.0'},signal:AbortSignal.timeout(5000)});
    if(!response.ok)throw new Error('Radio Browser HTTP '+response.status);
    return response;
   }catch(error){lastError=error;}
  }
  throw lastError instanceof Error?lastError:new Error('Radio Browser недоступен');
 }
+const stationSearchCache=new Map<string,{expires:number;data:Station[]}>();
 async function fetchStationSearch(params:Record<string,string>):Promise<Station[]>{
- const query=new URLSearchParams({...params,limit:'500',hidebroken:'true',bitrateMin:'192',order:'clickcount',reverse:'true'});
+ const normalized={...params,limit:'120',hidebroken:'true',lastcheckok:'true',bitrateMin:'192',order:'clickcount',reverse:'true'};
+ const cacheKey=JSON.stringify(Object.entries(normalized).sort(([a],[b])=>a.localeCompare(b)));
+ const cached=stationSearchCache.get(cacheKey);
+ if(cached&&cached.expires>Date.now())return cached.data;
+ const query=new URLSearchParams(normalized);
  const response=await radioFetch('/stations/search?'+query.toString());
  const data=await response.json();
  if(!Array.isArray(data))throw new Error('Сервис вернул некорректный каталог');
- return data.filter((s:Station)=>s.url_resolved&&Number(s.bitrate)>=192);
+ // WAVEROOM is hosted over HTTPS: HTTP audio streams are blocked by browsers as mixed content.
+ // Keep only recently checked, online HTTPS streams to avoid dead cards and failed playback.
+ const stations=data.filter((s:Station)=>{
+  if(!s.url_resolved||Number(s.bitrate)<192||!(s.lastcheckok===1||s.lastcheckok===true))return false;
+  try{return new URL(s.url_resolved).protocol==='https:';}catch{return false;}
+ });
+ stationSearchCache.set(cacheKey,{expires:Date.now()+60_000,data:stations});
+ return stations;
 }
 function uniqueStations(groups:Station[][]):Station[]{
  const seen=new Set<string>();
@@ -292,19 +304,38 @@ export default function App(){
   }catch{setError('Ошибка поиска радиостанций');}finally{setLoading(false);}
  }
  async function play(s:Station){
-  setCurrent(s);setHistory(h=>[s,...h.filter(x=>x.stationuuid!==s.stationuuid)].slice(0,40));
-  // Count a station selection as recommended by Radio Browser; failure must not block playback.
+  const element=audio.current;
+  if(!element)return;
+  setCurrent(s);setPlaying(false);setError('Подключаемся к '+s.name+'…');
+  setHistory(h=>[s,...h.filter(x=>x.stationuuid!==s.stationuuid)].slice(0,40));
   void radioFetch('/url/'+encodeURIComponent(s.stationuuid)).catch(()=>undefined);
-  if(audio.current){
-   try{
-    if(!audioSource.current){const Ctx=window.AudioContext||(window as any).webkitAudioContext;if(Ctx){const ctx=new Ctx();const node=ctx.createAnalyser();node.fftSize=256;node.smoothingTimeConstant=.82;const source=ctx.createMediaElementSource(audio.current);const frequencies=[60,250,1000,4000,12000];const filters=frequencies.map((frequency,i)=>{const filter=ctx.createBiquadFilter();filter.type=i===0?'lowshelf':i===4?'highshelf':'peaking';filter.frequency.value=frequency;if(i>0&&i<4)filter.Q.value=1;filter.gain.value=eqEnabled?(eqValues[i]||0):0;return filter;});source.connect(filters[0]);filters.forEach((filter,i)=>{if(i<filters.length-1)filter.connect(filters[i+1]);else filter.connect(node);});node.connect(ctx.destination);eqFilters.current=filters;audioContext.current=ctx;analyser.current=node;audioSource.current=source;}}
-    if(audioContext.current?.state==='suspended')await audioContext.current.resume();
-    audio.current.crossOrigin='anonymous';audio.current.src=s.url_resolved;audio.current.load();await audio.current.play();setPlaying(true);setError('');
-   }catch{
-    // If the station forbids CORS, retry normal playback; beat analysis will fall back to a station-specific motion pattern.
-    try{audio.current.removeAttribute('crossorigin');audio.current.src=s.url_resolved;audio.current.load();await audio.current.play();setPlaying(true);setError('');}
-    catch{setPlaying(false);setError('Станция найдена, но поток не удалось запустить. Попробуй другую станцию.');}
+  try{
+   // Create the Web Audio chain once; keep the stream element itself responsible for playback.
+   if(!audioSource.current){
+    const Ctx=window.AudioContext||(window as any).webkitAudioContext;
+    if(Ctx){
+     const ctx=new Ctx();const node=ctx.createAnalyser();node.fftSize=256;node.smoothingTimeConstant=.82;
+     const source=ctx.createMediaElementSource(element);
+     const frequencies=[60,250,1000,4000,12000];
+     const filters=frequencies.map((frequency,i)=>{const filter=ctx.createBiquadFilter();filter.type=i===0?'lowshelf':i===4?'highshelf':'peaking';filter.frequency.value=frequency;if(i>0&&i<4)filter.Q.value=1;filter.gain.value=eqEnabled?(eqValues[i]||0):0;return filter;});
+     source.connect(filters[0]);filters.forEach((filter,i)=>{if(i<filters.length-1)filter.connect(filters[i+1]);else filter.connect(node);});node.connect(ctx.destination);
+     eqFilters.current=filters;audioContext.current=ctx;analyser.current=node;audioSource.current=source;
+    }
    }
+   if(audioContext.current?.state==='suspended')await audioContext.current.resume();
+   element.pause();
+   element.removeAttribute('crossorigin');
+   element.src=s.url_resolved;
+   element.load();
+   await Promise.race([
+    element.play(),
+    new Promise<never>((_,reject)=>window.setTimeout(()=>reject(new Error('timeout')),9000))
+   ]);
+   if(!element.paused){setPlaying(true);setError('');}
+   else throw new Error('not-playing');
+  }catch{
+   element.pause();setPlaying(false);
+   setError('Не удалось подключиться к потоку. Возможно, вещатель недоступен из твоей сети или поток временно не работает.');
   }
  }
  async function toggle(){if(!audio.current||!current)return;if(playing){audio.current.pause();setPlaying(false);}else{try{await audio.current.play();setPlaying(true);setError('');}catch{setError('Не удалось возобновить поток.');}}}
@@ -341,7 +372,7 @@ export default function App(){
  </>}
  </div></main>
  <aside className="queue"><div className="eyebrow">UP NEXT</div><h3>Твоя очередь <span>{queue.length}</span></h3>{queue.length?<div className="queueList">{queue.map((s,i)=><div className="queueItem" key={s.stationuuid}><button onClick={()=>{setQueue(q=>q.filter(x=>x.stationuuid!==s.stationuuid));void play(s);}}><small>{String(i+1).padStart(2,'0')}</small><b>{s.name}</b></button><button onClick={()=>setQueue(q=>q.filter(x=>x.stationuuid!==s.stationuuid))}><X size={14}/></button></div>)}</div>:<div className="empty"><div><AudioLines size={25}/></div><b>Музыка начинается здесь</b><p>Добавляй станции кнопкой +, чтобы собрать очередь.</p></div>}<div className="tip"><Activity size={17}/><p><b>WAVEROOM TIP</b><br/>Добавляй станции в очередь или избранное, чтобы быстро возвращаться к любимому звучанию.</p></div><div className="quality">STREAM QUALITY<br/><b>{current?.bitrate?current.bitrate+' KBPS · '+(current.codec||'STREAM'):'AS PROVIDED BY SOURCE'}</b></div></aside>
- <footer className="player" onTouchStart={handlePlayerTouchStart} onTouchEnd={handlePlayerTouchEnd}><audio ref={audio} onEnded={()=>{setPlaying(false);playNext();}} onError={()=>{if(current)setError('Поток недоступен. Попробуй другую станцию.');setPlaying(false);}}/><div className="now"><div className="mini">{current?.favicon?<img src={current.favicon}/>:<Waves/>}</div><div className="nowText"><b>{current?.name||'WAVEROOM Radio'}</b><small>{nowPlaying?.title||'LIVE RADIO'}</small><small className="nowQuality">{current?.bitrate?`${current.bitrate} KBPS · ${(current.codec||'STREAM').toUpperCase()}`:'QUALITY NOT REPORTED'}</small></div>{current&&<button className="heart" onClick={()=>toggleFav(current)}><Heart size={16} fill={favorites.some(x=>x.stationuuid===current.stationuuid)?'currentColor':'none'}/></button>}</div><div className="playerCenter"><div className="controls"><div><button className="icon" onClick={()=>{playPrevious();}}><SkipBack/></button><button className="playbtn" disabled={!current} onClick={()=>void toggle()}>{playing?<Pause fill="currentColor"/>:<Play fill="currentColor"/>}</button><button className="icon" onClick={playNext}><SkipForward/></button></div><small><span className={playing?'live':''}/> {playing?'LIVE STREAM':'READY'}</small></div><div className={'playerVisualizer '+(playing?'activeBars':'')} aria-label="Визуализация звука">{visualLevels.slice(0,20).map((level,i)=><i key={i} style={{height:(4+level*25)+'px'}}/>)}</div></div><div className="volume"><button className="muteButton" title={muted?'Включить звук':'Выключить звук'} onClick={()=>setMuted(v=>!v)}>{muted||volume===0?<VolumeX size={17}/>:<Volume2 size={17}/>}</button><input type="range" min="0" max="100" value={volume} onChange={e=>setVolume(Number(e.target.value))}/><small>{volume}%</small><button className="expand eqInlineToggle" onClick={()=>setEqOpen(v=>!v)} title="Эквалайзер"><SlidersHorizontal size={16}/></button><button className="expand" onClick={()=>setFullPlayer(true)} title="Полноэкранный плеер"><Maximize2 size={16}/></button></div></footer>
+ <footer className="player" onTouchStart={handlePlayerTouchStart} onTouchEnd={handlePlayerTouchEnd}><audio ref={audio} onEnded={()=>{setPlaying(false);playNext();}} onError={()=>{if(current)setError('Поток недоступен или заблокирован сетью. Попробуй другую станцию.');setPlaying(false);}}/><div className="now"><div className="mini">{current?.favicon?<img src={current.favicon}/>:<Waves/>}</div><div className="nowText"><b>{current?.name||'WAVEROOM Radio'}</b><small>{nowPlaying?.title||'LIVE RADIO'}</small><small className="nowQuality">{current?.bitrate?`${current.bitrate} KBPS · ${(current.codec||'STREAM').toUpperCase()}`:'QUALITY NOT REPORTED'}</small></div>{current&&<button className="heart" onClick={()=>toggleFav(current)}><Heart size={16} fill={favorites.some(x=>x.stationuuid===current.stationuuid)?'currentColor':'none'}/></button>}</div><div className="playerCenter"><div className="controls"><div><button className="icon" onClick={()=>{playPrevious();}}><SkipBack/></button><button className="playbtn" disabled={!current} onClick={()=>void toggle()}>{playing?<Pause fill="currentColor"/>:<Play fill="currentColor"/>}</button><button className="icon" onClick={playNext}><SkipForward/></button></div><small><span className={playing?'live':''}/> {playing?'LIVE STREAM':'READY'}</small></div><div className={'playerVisualizer '+(playing?'activeBars':'')} aria-label="Визуализация звука">{visualLevels.slice(0,20).map((level,i)=><i key={i} style={{height:(4+level*25)+'px'}}/>)}</div></div><div className="volume"><button className="muteButton" title={muted?'Включить звук':'Выключить звук'} onClick={()=>setMuted(v=>!v)}>{muted||volume===0?<VolumeX size={17}/>:<Volume2 size={17}/>}</button><input type="range" min="0" max="100" value={volume} onChange={e=>setVolume(Number(e.target.value))}/><small>{volume}%</small><button className="expand eqInlineToggle" onClick={()=>setEqOpen(v=>!v)} title="Эквалайзер"><SlidersHorizontal size={16}/></button><button className="expand" onClick={()=>setFullPlayer(true)} title="Полноэкранный плеер"><Maximize2 size={16}/></button></div></footer>
    {installHelp&&<div className="eqBackdrop" onClick={()=>setInstallHelp(false)}><section className="eqPanel installPanel" role="dialog" aria-modal="true" aria-labelledby="install-title" onClick={e=>e.stopPropagation()}><button className="eqClose" onClick={()=>setInstallHelp(false)} aria-label="Закрыть"><X/></button><div className="installHeroIcon"><Waves size={34}/></div><div className="eyebrow">WAVEROOM · APP INSTALL</div><h2 id="install-title">Установить WAVEROOM</h2><p>Добавь радиоплеер на главный экран — он будет открываться отдельным приложением.</p><div className="installSteps"><b>Android · Chrome</b><span>Открой меню ⋮ браузера и выбери «Установить приложение» или «Добавить на главный экран».</span><b>iPhone / iPad · Safari</b><span>Нажми «Поделиться» и выбери «На экран Домой».</span><b>Компьютер · Chrome / Edge</b><span>Нажми значок установки в адресной строке или выбери «Установить WAVEROOM» в меню браузера.</span></div><button className="installPrimary" onClick={()=>setInstallHelp(false)}>Понятно</button></section></div>}
  {eqOpen&&<section className="playerEqPanel" aria-label="Эквалайзер"><div className="playerEqHeading"><b>Эквалайзер</b><button onClick={()=>setEqOpen(false)} aria-label="Закрыть эквалайзер"><X size={15}/></button></div><div className="eqTop"><b>{eqEnabled?'Эффект включён':'Эффект выключен'}</b><button className={'eqToggle '+(eqEnabled?'on':'')} onClick={()=>setEqEnabled(v=>!v)}>{eqEnabled?'ON':'OFF'}</button></div><div className="eqBands">{['60 Hz','250 Hz','1 kHz','4 kHz','12 kHz'].map((label,i)=><label className="eqBand" key={label}><b>{eqValues[i]>0?'+':''}{eqValues[i]} dB</b><input aria-label={label} type="range" min="-12" max="12" step="1" value={eqValues[i]||0} onChange={e=>setEqValues(v=>v.map((x,j)=>j===i?Number(e.target.value):x))}/><small>{label}</small></label>)}</div><div className="eqPresets"><button onClick={()=>setEqValues([0,0,0,0,0])}>Flat</button><button onClick={()=>setEqValues([5,3,0,2,4])}>Bass+</button><button onClick={()=>setEqValues([-2,1,4,3,1])}>Vocal</button><button onClick={()=>setEqValues([4,2,-1,2,4])}>Dance</button></div></section>}
  {fullPlayer&&<div className="fullOverlay" onTouchStart={handlePlayerTouchStart} onTouchEnd={handlePlayerTouchEnd}><button className="fullClose" onClick={()=>setFullPlayer(false)}><X/></button><div className="fullDisc"><div className="discLabel">{current?.favicon?<img src={current.favicon} alt={current.name+' logo'} onError={e=>{e.currentTarget.style.display='none';}}/>:<Waves size={48}/>}</div></div><div className="eyebrow">WAVEROOM · LIVE RADIO</div><h1>{nowPlaying?.title||current?.name||'Выбери радиостанцию'}</h1><p>{current?.name||'Интернет-радио'}</p><div className="fullQuality">{current?.bitrate?`${current.bitrate} KBPS · ${(current.codec||'STREAM').toUpperCase()}`:'КАЧЕСТВО НЕ УКАЗАНО'}</div><div className={'fullWave '+(playing?'activeBars':'')}>{Array.from({length:48},(_,i)=><i key={i} style={{height:(5+(visualLevels[i%28]||.1)*54)+'px',background:`linear-gradient(180deg,hsl(${(stationSeed%360+i*2)%360} 92% 78%),hsl(${(stationSeed%360+48+i*2)%360} 78% 55%))`}}/>)}</div><div className="fullControls"><button className="icon" title="Предыдущая станция" onClick={()=>{const prev=history.find(s=>s.stationuuid!==current?.stationuuid);if(prev)void play(prev);}}><SkipBack/></button><button className="playbtn" title={playing?'Пауза':'Воспроизвести'} onClick={()=>void toggle()} disabled={!current}>{playing?<Pause fill="currentColor"/>:<Play fill="currentColor"/>}</button><button className="icon" title="Следующая станция" onClick={playNext}><SkipForward/></button></div><div className="fullLiveState"><span className={playing?'on':''}></span>{playing?'ВОСПРОИЗВОДИТСЯ В ЭФИРЕ':'ПАУЗА'}<button onClick={()=>current&&toggleFav(current)}>{current&&favorites.some(s=>s.stationuuid===current.stationuuid)?'♥ В избранном':'♡ В избранное'}</button></div><div className="fullVolume"><button className="muteButton" title={muted?'Включить звук':'Выключить звук'} onClick={()=>setMuted(v=>!v)}>{muted||volume===0?<VolumeX/>:<Volume2/>}</button><input type="range" min="0" max="100" value={volume} onChange={e=>setVolume(Number(e.target.value))}/>{volume}%</div></div>}
