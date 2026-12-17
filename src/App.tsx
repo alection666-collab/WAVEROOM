@@ -107,7 +107,7 @@ const GENRE_TERMS:Record<string,string[]>={
 const normTag=(value:string)=>value.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
 const RECORD_CHANNELS:Station[]=[
 ['liquid-funk','Liquid Funk','liquid funk, drum and bass','liquid'],['neurofunk','Neurofunk','neurofunk, drum and bass','neurofunk'],['jungle','Jungle','jungle, drum and bass','jungle'],['dubstep','Dubstep','dubstep','dub'],['deep','Deep','deep house, house','deep'],['tech-house','Tech House','tech house, house','techhouse'],['afro-house','Afro House','afro house, house','afrohouse'],['techno','Techno','techno','techno'],['hypnotic','Hypnotic','hypnotic techno, techno','hypnotic'],['ambient','Ambient','ambient','ambient'],['chillout','Chill-Out','chillout, downtempo','chil'],['breaks','Breaks','breaks, electronic','brks'],['discofunk','Disco/Funk','disco, funk, soul','discofunk'],['reggae','Reggae','reggae','reggae'],['trance','Trancemission','trance, uplifting trance','tm'],['progressive','Progressive','progressive house, progressive','progressive']
-].map(([id,name,tags,slug])=>({stationuuid:'record-'+id,name:'Radio Record — '+name,country:'Russia',tags:tags+', radio record',url_resolved:'https://air.radiorecord.ru:805/'+slug+'_320',favicon:'https://radiorecord.ru/favicon.ico',bitrate:320,codec:'MP3'} as Station));
+].map(([id,name,tags,slug])=>({stationuuid:'record-'+id,name:'Radio Record — '+name,country:'Russia',tags:tags+', radio record',url_resolved:'https://air.radiorecord.ru:805/'+slug+'_320',favicon:'https://radiorecord.ru/favicon.ico',bitrate:320,codec:'MP3',clickcount:1000000000} as Station));
 const RECORD_GENRES:Record<string,string[]>={
 'Liquid Funk':['liquid-funk'],'Neurofunk':['neurofunk'],'Jungle':['jungle'],'Dubstep':['dubstep'],'Deep House':['deep'],'Tech House':['tech-house'],'Afro House':['afro-house'],'Techno':['techno'],'Hypnotic':['hypnotic'],'Ambient':['ambient'],'Dark Ambient':['ambient'],'Downtempo':['chillout'],'Chillout':['chillout'],'Disco & Funk':['discofunk'],'Funk':['discofunk'],'Nu Disco':['discofunk'],'Reggae':['reggae'],'Roots Reggae':['reggae'],'Trance':['trance'],'Uplifting Trance':['trance'],'Progressive House':['progressive'],'Progressive Trance':['progressive']
 };
@@ -130,7 +130,7 @@ async function findStationsByGenre(term:string):Promise<Station[]>{
  const recordMatches=RECORD_CHANNELS.filter(station=>(RECORD_GENRES[term]||[]).some(id=>station.stationuuid==='record-'+id));
  const settled=await Promise.allSettled(requests);
  const successful=settled.filter((r):r is PromiseFulfilledResult<Station[]>=>r.status==='fulfilled');
- if(!successful.length)throw new Error('Radio Browser API недоступен');
+ if(!successful.length&&!recordMatches.length)throw new Error('Radio Browser API недоступен');
  const candidates=uniqueStations(successful.map(r=>r.value)).sort((a,b)=>(Number((b as any).clickcount)||0)-(Number((a as any).clickcount)||0));
  return uniqueStations([candidates,recordMatches]).filter(station=>{
   const tags=(station.tags||'').split(',').map(normTag).filter(Boolean);
