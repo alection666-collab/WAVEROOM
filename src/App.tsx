@@ -154,15 +154,15 @@ async function findStationsByGenre(term:string):Promise<Station[]>{
   );
  }
  const recordMatches=RECORD_CHANNELS.filter(station=>(RECORD_GENRES[term]||[]).some(id=>station.stationuuid==='record-'+id));
- const liquidMatches=term==='Liquid Funk'?uniqueStations(successful.flatMap(r=>r.value)).filter(station=>{
+ const settled=await Promise.allSettled(requests);
+ const successful=settled.filter((r):r is PromiseFulfilledResult<Station[]>=>r.status==='fulfilled');
+ const liquidMatches=term==='Liquid Funk'?uniqueStations(successful.map(r=>r.value)).filter(station=>{
   const n=normTag(station.name);
   return liquidNames.some(name=>{
    const q=normTag(name);
    return n===q||n.includes(q)||q.includes(n);
   });
  }):[];
- const settled=await Promise.allSettled(requests);
- const successful=settled.filter((r):r is PromiseFulfilledResult<Station[]>=>r.status==='fulfilled');
  if(!successful.length&&!recordMatches.length&&!liquidMatches.length)throw new Error('Radio Browser API недоступен');
  const candidates=uniqueStations(successful.map(r=>r.value)).sort((a,b)=>(Number((b as any).clickcount)||0)-(Number((a as any).clickcount)||0));
  return uniqueStations([candidates,recordMatches,liquidMatches]).filter(station=>{
