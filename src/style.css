@@ -592,3 +592,5 @@ header{background:#0c1019a8;backdrop-filter:blur(18px);-webkit-backdrop-filter:b
 .userPlaylistTrack button{width:34px;height:34px;display:grid;place-items:center;border:1px solid #343449;border-radius:8px;background:#1a1d2b;color:#c9b8ff}
 .userPlaylistEmpty{padding:14px;color:#949bad;font-size:10px}.userPlaylistEmpty.large{padding:45px 20px;text-align:center;border:1px dashed #39334e;border-radius:14px}
 @media(max-width:600px){.userPlaylistsHeading{align-items:flex-start;flex-direction:column}.userPlaylistsHeading>button{width:100%}.playlistDialog{padding:23px 18px}.userPlaylist{padding:12px}}
+
+.repeatTrackButton{color:#a7a4b7;transition:color .18s,background .18s,border-color .18s}.repeatTrackButton.active{color:#d5c1ff!important;background:#392d55!important;border-color:#a88bff!important;box-shadow:0 0 0 2px #a88bff22}.fullControls .repeatTrackButton{width:42px;height:42px}.controls>div{display:flex;align-items:center;gap:8px}
