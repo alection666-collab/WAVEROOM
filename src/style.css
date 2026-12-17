@@ -302,14 +302,42 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .fullEqPanel{width:min(560px,92vw);margin-top:14px;padding:14px 18px;border:1px solid #71609b88;border-radius:18px;background:linear-gradient(145deg,#25213aee,#101521f2);box-shadow:0 15px 45px #0009,inset 0 1px #ffffff13}
 .fullEqPanel .eqTop{margin:9px 0 12px}.fullEqPanel .eqBands{padding:12px 8px;gap:8px}.fullEqPanel .eqBand input{height:78px}
 @media(orientation:landscape) and (max-height:650px){
- .fullOverlay{display:grid;grid-template-columns:minmax(130px,.75fr) minmax(0,1.25fr);grid-template-rows:auto auto auto auto auto;align-content:center;justify-items:center;column-gap:clamp(18px,4vw,55px);padding:16px 5vw}
- .fullClose{right:18px;top:14px}.fullDisc{grid-column:1;grid-row:1/5;width:min(34vh,220px);height:min(34vh,220px);margin:0}
- .fullDisc:after{width:calc(min(34vh,220px) + 22px);height:calc(min(34vh,220px) + 22px)}
- .fullOverlay>.eyebrow,.fullOverlay>h1,.fullOverlay>p,.fullQuality,.fullWave,.fullControls,.fullLiveState,.fullVolume,.fullEqToggle,.fullEqPanel{grid-column:2}
- .fullOverlay>.eyebrow{grid-row:1;align-self:end}.fullOverlay>h1{grid-row:2;margin:5px 0}.fullOverlay>p{grid-row:3;margin:0}
- .fullQuality{grid-row:4;margin:5px 0}.fullWave{grid-row:5;height:42px;margin:6px 0}.fullControls{grid-row:6}
- .fullLiveState{grid-row:7;margin-top:8px}.fullVolume{grid-row:8;margin-top:7px}.fullEqToggle{grid-row:9;margin-top:6px}
- .fullEqPanel{grid-row:10;margin-top:7px;padding:8px 12px}.fullEqPanel .eqBands{padding:5px}.fullEqPanel .eqBand input{height:54px}
+ .fullOverlay{
+  display:grid;box-sizing:border-box;height:100%;min-height:100dvh;
+  grid-template-columns:minmax(110px,.72fr) minmax(0,1.28fr);
+  grid-template-rows:repeat(10,min-content);
+  align-content:center;align-items:center;justify-items:center;
+  column-gap:clamp(12px,3vw,38px);row-gap:clamp(2px,.65vh,6px);
+  padding:max(8px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+  overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain
+ }
+ .fullClose{right:max(12px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));z-index:5;width:34px;height:34px}
+ .fullDisc{grid-column:1;grid-row:1/11;width:min(30vh,190px);height:min(30vh,190px);margin:0;align-self:center;flex-shrink:0}
+ .fullDisc:after{width:calc(min(30vh,190px) + 18px);height:calc(min(30vh,190px) + 18px)}
+ .fullDisc .discLabel{width:min(12vh,70px);height:min(12vh,70px)}
+ .fullOverlay>.eyebrow,.fullOverlay>h1,.fullOverlay>p,.fullQuality,.fullWave,.fullControls,.fullLiveState,.fullVolume,.fullEqToggle,.fullEqPanel{grid-column:2;min-width:0;max-width:100%}
+ .fullOverlay>.eyebrow{grid-row:1;align-self:end;font-size:9px;letter-spacing:1.5px}
+ .fullOverlay>h1{grid-row:2;margin:0;font-size:clamp(19px,3.2vw,29px);line-height:1.08;max-width:100%;-webkit-line-clamp:2}
+ .fullOverlay>p{grid-row:3;margin:0;font-size:10px}
+ .fullQuality{grid-row:4;margin:0;font-size:9px}
+ .fullWave{grid-row:5;height:clamp(24px,5vh,36px);width:min(100%,650px);margin:1px 0;gap:clamp(2px,.4vw,5px);overflow:hidden}
+ .fullWave i{width:clamp(3px,.42vw,5px);max-height:100%}
+ .fullControls{grid-row:6;gap:clamp(14px,3vw,30px);margin:2px 0}
+ .fullControls .icon{width:clamp(42px,8vh,52px);height:clamp(42px,8vh,52px)}
+ .fullControls .playbtn{width:clamp(58px,11vh,70px);height:clamp(58px,11vh,70px);border-radius:20px}
+ .fullControls .playbtn svg{width:26px;height:26px}
+ .fullLiveState{grid-row:7;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:0;font-size:clamp(8px,1.15vw,10px);letter-spacing:1px}
+ .fullLiveState button{padding:8px 11px;font-size:10px}
+ .fullVolume{grid-row:8;margin:0;padding:7px 11px;gap:9px;min-height:42px}
+ .fullVolume .muteButton{width:36px;height:36px}
+ .fullVolume input{width:clamp(100px,18vw,190px)}
+ .fullEqToggle{grid-row:9;margin:0;padding:8px 13px;font-size:9px}
+ .fullEqPanel{grid-row:10;margin:0;padding:7px 10px;width:min(100%,560px);max-height:24vh;overflow:auto}
+ .fullEqPanel .eqTop{margin:5px 0;padding:6px 9px}
+ .fullEqPanel .eqBands{padding:4px 7px;gap:5px}
+ .fullEqPanel .eqBand input{height:clamp(34px,6vh,48px)}
+ .fullEqPanel .eqPresets{margin:5px 0 0;gap:4px}
+ .fullEqPanel .eqPresets button{padding:6px 4px;font-size:8px}
 }
 @media(max-width:600px){.playbtn{width:50px;height:50px}.controls>div{gap:12px}.playerVisualizer{max-width:150px;height:34px}.fullControls .playbtn{width:68px;height:68px}.fullEqPanel{padding:12px}}
 @media(prefers-reduced-motion:reduce){.fullDisc:after,.playerVisualizer.activeBars,.fullWave.activeBars{animation:none!important}}
