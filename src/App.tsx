@@ -29,7 +29,7 @@ async function fetchStationSearch(params:Record<string,string>):Promise<Station[
  // WAVEROOM is hosted over HTTPS: HTTP audio streams are blocked by browsers as mixed content.
  // Keep only recently checked, online HTTPS streams to avoid dead cards and failed playback.
  const stations=data.filter((s:Station)=>{
-  if(!s.url_resolved||Number(s.bitrate)<192||!(s.lastcheckok===1||s.lastcheckok===true))return false;
+  if(!s.url_resolved||Number(s.bitrate)<192)return false;
   try{return new URL(s.url_resolved).protocol==='https:';}catch{return false;}
  });
  stationSearchCache.set(cacheKey,{expires:Date.now()+60_000,data:stations});
@@ -310,32 +310,21 @@ export default function App(){
   setHistory(h=>[s,...h.filter(x=>x.stationuuid!==s.stationuuid)].slice(0,40));
   void radioFetch('/url/'+encodeURIComponent(s.stationuuid)).catch(()=>undefined);
   try{
-   // Create the Web Audio chain once; keep the stream element itself responsible for playback.
-   if(!audioSource.current){
-    const Ctx=window.AudioContext||(window as any).webkitAudioContext;
-    if(Ctx){
-     const ctx=new Ctx();const node=ctx.createAnalyser();node.fftSize=256;node.smoothingTimeConstant=.82;
-     const source=ctx.createMediaElementSource(element);
-     const frequencies=[60,250,1000,4000,12000];
-     const filters=frequencies.map((frequency,i)=>{const filter=ctx.createBiquadFilter();filter.type=i===0?'lowshelf':i===4?'highshelf':'peaking';filter.frequency.value=frequency;if(i>0&&i<4)filter.Q.value=1;filter.gain.value=eqEnabled?(eqValues[i]||0):0;return filter;});
-     source.connect(filters[0]);filters.forEach((filter,i)=>{if(i<filters.length-1)filter.connect(filters[i+1]);else filter.connect(node);});node.connect(ctx.destination);
-     eqFilters.current=filters;audioContext.current=ctx;analyser.current=node;audioSource.current=source;
-    }
-   }
-   if(audioContext.current?.state==='suspended')await audioContext.current.resume();
+   // Use native HTMLAudioElement playback first. Web Audio can mute cross-origin streams
+   // when the broadcaster does not send permissive CORS headers.
    element.pause();
    element.removeAttribute('crossorigin');
    element.src=s.url_resolved;
    element.load();
    await Promise.race([
     element.play(),
-    new Promise<never>((_,reject)=>window.setTimeout(()=>reject(new Error('timeout')),9000))
+    new Promise<never>((_,reject)=>window.setTimeout(()=>reject(new Error('timeout')),12000))
    ]);
-   if(!element.paused){setPlaying(true);setError('');}
-   else throw new Error('not-playing');
+   if(element.paused)throw new Error('playback did not start');
+   setPlaying(true);setError('');
   }catch{
    element.pause();setPlaying(false);
-   setError('Не удалось подключиться к потоку. Возможно, вещатель недоступен из твоей сети или поток временно не работает.');
+   setError('Не удалось запустить поток. Он может быть временно недоступен или блокироваться сетью.');
   }
  }
  async function toggle(){if(!audio.current||!current)return;if(playing){audio.current.pause();setPlaying(false);}else{try{await audio.current.play();setPlaying(true);setError('');}catch{setError('Не удалось возобновить поток.');}}}
