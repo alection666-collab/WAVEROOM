@@ -549,3 +549,46 @@ header{background:#0c1019a8;backdrop-filter:blur(18px);-webkit-backdrop-filter:b
 
 /* Discovery pagination */
 .discoveryLoadMore{display:flex;align-items:center;justify-content:center;gap:9px;min-width:220px;margin:22px auto 8px;padding:13px 22px;border:1px solid #806bb3;border-radius:12px;background:linear-gradient(145deg,#392d55,#1c2030);color:#e4d8ff;font-size:11px;font-weight:800;box-shadow:inset 0 1px #ffffff20,0 4px 0 #090b13;cursor:pointer}.discoveryLoadMore:disabled{opacity:.6;cursor:wait}.discoveryLoadMore:not(:disabled):hover{filter:brightness(1.15);transform:translateY(-1px)}
+
+
+/* Album art on the centre of the vinyl record while a discovery track plays */
+.fullDisc .discLabel{overflow:hidden;display:grid;place-items:center}
+.fullDisc .discLabel img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;}
+
+/* User-created playlists */
+.discoveryCardActions .discoveryAddPlaylist{color:#c8b7ff;border-color:#51466e;background:#211d32}
+.discoveryCardActions .discoveryAddPlaylist:hover{color:#fff;border-color:#a88bff;background:#382d55}
+.playlistDialogBackdrop{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:18px;background:#05060bdc;backdrop-filter:blur(9px)}
+.playlistDialog{position:relative;width:min(460px,100%);max-height:88vh;overflow:auto;padding:27px;border:1px solid #554875;border-radius:20px;background:linear-gradient(145deg,#211d32,#121722);box-shadow:0 25px 90px #000b}
+.playlistDialog h2{margin:9px 0 7px;font-size:23px}
+.playlistTargetName{margin:0 0 16px;color:#b9a7df;font-size:11px;line-height:1.5}
+.playlistDialogClose{position:absolute;right:16px;top:16px;border:0;background:none;color:#b6b0c7}
+.playlistChoices{display:grid;gap:7px;margin:14px 0 18px}
+.playlistChoices>button{display:flex;align-items:center;gap:11px;width:100%;padding:12px;border:1px solid #39334e;border-radius:11px;background:#171b28;color:#d9ceff;text-align:left}
+.playlistChoices>button>span{display:grid;gap:3px;flex:1}
+.playlistChoices>button b{font-size:11px}.playlistChoices>button small{font-size:9px;color:#9694ac}
+.playlistDialog form{display:grid;gap:11px;padding-top:15px;border-top:1px solid #ffffff16}
+.playlistDialog form label{display:grid;gap:7px;color:#aeb3c1;font-size:10px}
+.playlistDialog form input{height:43px;padding:0 12px;border:1px solid #3b3b50;border-radius:10px;background:#0d121c;color:#fff;outline:none}
+.playlistDialog form input:focus{border-color:#a78bfa}
+.playlistDialog form>button,.userPlaylistsHeading>button{height:42px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 15px;border:0;border-radius:10px;background:linear-gradient(135deg,#b79aff,#8b78df);color:#171321;font-size:10px;font-weight:850}
+.playlistDialog form>button:disabled{opacity:.45}
+.userPlaylistsPage{padding-bottom:35px}
+.userPlaylistsHeading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:14px 0 22px}
+.userPlaylistsHeading h1{margin:0 0 7px;font-size:clamp(26px,4vw,38px)}
+.userPlaylistsHeading p{margin:0;color:#9da4b6;font-size:11px}
+.userPlaylist{margin:12px 0;padding:16px;border:1px solid #302d42;border-radius:14px;background:linear-gradient(145deg,#171b28,#10141d)}
+.userPlaylistTop{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.userPlaylistTop>div{display:flex;align-items:center;gap:11px;color:#c7b1ff}
+.userPlaylistTop>div>div{display:grid;gap:4px}
+.userPlaylistTop b{color:#f4f0ff;font-size:13px}.userPlaylistTop small{color:#9399aa;font-size:9px}
+.deletePlaylist{border:1px solid #493344;border-radius:8px;padding:7px 10px;background:#291c2b;color:#d99ab9;font-size:9px}
+.userPlaylistTracks{display:grid;gap:6px;margin-top:13px}
+.userPlaylistTrack{display:flex;align-items:center;gap:10px;min-width:0;padding:7px;border-radius:9px;background:#0e121b}
+.userPlaylistTrack img{width:39px;height:39px;flex:0 0 39px;object-fit:cover;border-radius:6px;background:#29233b}
+.userPlaylistTrack>div{display:grid;gap:4px;flex:1;min-width:0}
+.userPlaylistTrack b,.userPlaylistTrack small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.userPlaylistTrack b{font-size:10px}.userPlaylistTrack small{font-size:9px;color:#a39ab9}
+.userPlaylistTrack button{width:34px;height:34px;display:grid;place-items:center;border:1px solid #343449;border-radius:8px;background:#1a1d2b;color:#c9b8ff}
+.userPlaylistEmpty{padding:14px;color:#949bad;font-size:10px}.userPlaylistEmpty.large{padding:45px 20px;text-align:center;border:1px dashed #39334e;border-radius:14px}
+@media(max-width:600px){.userPlaylistsHeading{align-items:flex-start;flex-direction:column}.userPlaylistsHeading>button{width:100%}.playlistDialog{padding:23px 18px}.userPlaylist{padding:12px}}
