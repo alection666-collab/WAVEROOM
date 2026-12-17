@@ -351,3 +351,13 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .catalogToolsBody p{margin:0;color:var(--muted,#929aa6);font-size:12px;line-height:1.5}
 .catalogToolsBody>button{justify-self:start;border:1px solid #554879;border-radius:9px;padding:9px 13px;background:#211d32;color:#d8ccff;font-size:12px;font-weight:700;cursor:pointer}
 .catalogTools .genreAuditResults{margin:4px 0 0;padding:12px}
+
+
+/* Manual station genre reassignment */
+.moveStationButton{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border:1px solid var(--line,#303642);border-radius:10px;background:rgba(255,255,255,.035);color:var(--muted,#a1a8b3);cursor:pointer}
+.moveStationButton:hover{color:#d8ccff;border-color:#66548d;background:rgba(130,100,190,.12)}
+.stationMovePanel{display:flex;align-items:end;gap:7px;min-width:0;max-width:100%;padding:8px 10px;border:1px solid var(--line,#383344);border-radius:10px;background:#17151e}
+.stationMovePanel label{display:grid;gap:5px;min-width:0;color:var(--muted,#a1a8b3);font-size:11px}
+.stationMovePanel select{max-width:190px;min-width:150px;padding:8px 25px 8px 9px;border:1px solid #554879;border-radius:8px;background:#24202e;color:#eee;font-size:12px}
+.stationMovePanel>button{width:32px;height:32px;display:grid;place-items:center;border:1px solid var(--line,#383344);border-radius:8px;background:transparent;color:var(--muted,#a1a8b3)}
+@media(max-width:520px){.stationMovePanel{grid-column:1/-1;width:100%}.stationMovePanel select{max-width:100%;width:100%}}
