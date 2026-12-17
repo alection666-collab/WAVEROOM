@@ -343,6 +343,9 @@ export default function App(){
    if(!results.some(s=>Number(s.bitrate)>=192))setError('Не найдены станции с подтверждённым битрейтом от 192 kbps.');
   }catch{setError('Ошибка поиска радиостанций');}finally{setLoading(false);}
  }
+ function openPlaylistDialog(track:DiscoveryTrack|null=discoveryTrack){setPlaylistTarget(track);setPlaylistName('');setPlaylistDialog(true);}
+ function addTrackToPlaylist(playlistId:string,track:DiscoveryTrack){setPlaylists(previous=>previous.map(list=>list.id===playlistId?{...list,tracks:list.tracks.some(item=>item.id===track.id)?list.tracks:[...list.tracks,track]}:list));setPlaylistDialog(false);setError('Трек добавлен в плейлист.');}
+ function createPlaylist(event:React.FormEvent){event.preventDefault();const name=playlistName.trim();if(!name)return;const id=typeof crypto!=='undefined'&&'randomUUID'in crypto?crypto.randomUUID():String(Date.now());setPlaylists(previous=>[...previous,{id,name,tracks:playlistTarget?[playlistTarget]:[]}]);setPlaylistDialog(false);setPlaylistName('');setError(playlistTarget?'Плейлист создан, трек добавлен.':'Плейлист создан.');}
  async function playDiscovery(track:DiscoveryTrack){
   const element=audio.current;if(!element)return;
   setDiscoveryTrack(track);setCurrent(null);setNowPlaying(null);setPlaying(false);setError('Подключаем трек: '+track.title+'…');
