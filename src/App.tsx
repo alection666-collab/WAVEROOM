@@ -459,8 +459,8 @@ export default function App(){
   if(!touchStart.current)return;
   const t=e.changedTouches[0];const dx=t.clientX-touchStart.current.x;const dy=t.clientY-touchStart.current.y;touchStart.current=null;
   if(dy < -55 && Math.abs(dy)>Math.abs(dx)*1.2){setFullPlayer(true);setVolumeOpen(false);return;}if(dy > 70 && Math.abs(dy)>Math.abs(dx)*1.2&&fullPlayer){setFullPlayer(false);return;}
-  if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.25)return;
-  if(discoveryTrack){if(dx<0)playNext();else playPrevious();return;}if(dx<0)playNext();else playPrevious();
+  // Горизонтальные свайпы обрабатываются глобально на уровне .shell:
+  // Radio ↔ Music независимо от того, где начался жест.
  }
  const filteredStations=useMemo(()=>stations.filter(s=>s.stationuuid.startsWith('record-')||!minBitrate||s.bitrate>=minBitrate),[stations,minBitrate]);
  const visibleRaw=section==='Избранное'?favorites:section==='История'?history:section==='Очередь'?queue:filteredStations;
