@@ -1011,3 +1011,8 @@ header{background:#0c1019a8;backdrop-filter:blur(18px);-webkit-backdrop-filter:b
 .search .voiceSearchButton{margin-left:auto;flex-shrink:0}
 .musicLibrarySearch .voiceSearchButton{margin-left:4px;flex-shrink:0}
 @media(prefers-reduced-motion:reduce){.voiceSearchPulse{animation:none}}
+
+
+/* Compact pages without the radio search header */
+.content.noGlobalHeader{padding-top:22px}
+@media(max-width:650px){.content.noGlobalHeader{padding-top:15px}}
