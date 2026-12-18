@@ -494,7 +494,7 @@ export default function App(){
  }
  const touchStart=useRef<{x:number;y:number}|null>(null);
  const menuSwipeStart=useRef<{x:number;y:number}|null>(null);
- function handleMenuSwipeStart(e:React.TouchEvent<HTMLElement>){const target=e.target as HTMLElement;if(target.closest('input[type="range"],.playlistDialog,.eqPanel,.genreModal')){menuSwipeStart.current=null;return;}const t=e.changedTouches[0];menuSwipeStart.current=t?{x:t.clientX,y:t.clientY}:null;}
+ function handleMenuSwipeStart(e:React.TouchEvent<HTMLElement>){const target=e.target as HTMLElement;if(target.closest('input[type="range"],.playlistDialog,.eqPanel,.genres,.genreModalBackdrop,.genreModal')){menuSwipeStart.current=null;return;}const t=e.changedTouches[0];menuSwipeStart.current=t?{x:t.clientX,y:t.clientY}:null;}
  function handleMenuSwipeEnd(e:React.TouchEvent<HTMLElement>){if(!menuSwipeStart.current)return;const t=e.changedTouches[0];const dx=t.clientX-menuSwipeStart.current.x,dy=t.clientY-menuSwipeStart.current.y;menuSwipeStart.current=null;if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.25)return;const routes=['Обзор','Music','Плейлисты','Избранное','История','Очередь','Настройки'];const active=['Жанры','Поиск','Радио'].includes(section)?'Обзор':section;const index=routes.indexOf(active);if(index<0)return;const next=dx<0?index+1:index-1;if(next>=0&&next<routes.length)setSection(routes[next]);}
 
  function handlePlayerTouchStart(e:React.TouchEvent<HTMLElement>){e.stopPropagation();const target=e.target as HTMLElement;if(target.closest('button,input,select')){touchStart.current=null;return;}const t=e.changedTouches[0];touchStart.current=t?{x:t.clientX,y:t.clientY}:null;}
