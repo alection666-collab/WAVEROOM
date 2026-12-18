@@ -191,6 +191,9 @@ const genres:Genre[]=[
 {name:'Classical',sub:'Orchestral • Piano • Opera',tag:'classical',detail:['Orchestral','Piano','Opera','Baroque','Modern Classical']}
 ];
 const safeParse=<T,>(key:string,fallback:T):T=>{try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch{return fallback}};
+type PlaybackSnapshot={section:string;current:Station|null;discoveryTrack:DiscoveryTrack|null;discoveryTracks:DiscoveryTrack[];streamUrl:string;time:number;wasPlaying:boolean};
+const readPlaybackSnapshot=():PlaybackSnapshot|null=>{try{return JSON.parse(localStorage.getItem('wr-playback-snapshot')||'null')}catch{return null}};
+const initialPlaybackSnapshot=readPlaybackSnapshot();
 type NowPlayingInfo={title:string;artist?:string};
 type UserPlaylist={id:string;name:string;tracks:DiscoveryTrack[];shuffle?:boolean};
 async function fetchNowPlaying(station:Station):Promise<NowPlayingInfo|null>{
@@ -218,13 +221,42 @@ export default function App(){
  const audioContext=useRef<AudioContext|null>(null),analyser=useRef<AnalyserNode|null>(null),audioSource=useRef<MediaElementAudioSourceNode|null>(null),eqFilters=useRef<BiquadFilterNode[]>([]),visualFrame=useRef<number>(0);
  const [visualLevels,setVisualLevels]=useState<number[]>(Array.from({length:28},()=>.12));
  const [trackWaveform,setTrackWaveform]=useState<number[]>([]),[trackTime,setTrackTime]=useState(0),[trackDuration,setTrackDuration]=useState(0),[repeatTrack,setRepeatTrack]=useState(false);
- const [discoveryTrack,setDiscoveryTrack]=useState<DiscoveryTrack|null>(null),[discoveryTracks,setDiscoveryTracks]=useState<DiscoveryTrack[]>([]),[stations,setStations]=useState<Station[]>([]),[activeGenre,setActiveGenre]=useState(''),[refreshingGenre,setRefreshingGenre]=useState(false),[protectedByGenre,setProtectedByGenre]=useState<Record<string,Station[]>>(()=>safeParse('wr-protected-stations',{})),[manualGenreAssignments,setManualGenreAssignments]=useState<Record<string,{genre:string;station:Station}>>(()=>safeParse('wr-manual-genre-assignments',{})),[movingStationId,setMovingStationId]=useState(''),[hiddenStations,setHiddenStations]=useState<Station[]>(()=>safeParse('wr-hidden-stations',[])),[current,setCurrent]=useState<Station|null>(null),[playing,setPlaying]=useState(false),[loading,setLoading]=useState(false),[query,setQuery]=useState(''),[section,setSection]=useState('Обзор');
+ const [discoveryTrack,setDiscoveryTrack]=useState<DiscoveryTrack|null>(()=>initialPlaybackSnapshot?.discoveryTrack||null),[discoveryTracks,setDiscoveryTracks]=useState<DiscoveryTrack[]>(()=>initialPlaybackSnapshot?.discoveryTracks||[]),[stations,setStations]=useState<Station[]>([]),[activeGenre,setActiveGenre]=useState(''),[refreshingGenre,setRefreshingGenre]=useState(false),[protectedByGenre,setProtectedByGenre]=useState<Record<string,Station[]>>(()=>safeParse('wr-protected-stations',{})),[manualGenreAssignments,setManualGenreAssignments]=useState<Record<string,{genre:string;station:Station}>>(()=>safeParse('wr-manual-genre-assignments',{})),[movingStationId,setMovingStationId]=useState(''),[hiddenStations,setHiddenStations]=useState<Station[]>(()=>safeParse('wr-hidden-stations',[])),[current,setCurrent]=useState<Station|null>(()=>initialPlaybackSnapshot?.current||null),[playing,setPlaying]=useState(false),[loading,setLoading]=useState(false),[query,setQuery]=useState(''),[section,setSection]=useState(()=>initialPlaybackSnapshot?.section||'Обзор');
  const [favorites,setFavorites]=useState<Station[]>(()=>safeParse('wr-favorites',[])),[history,setHistory]=useState<Station[]>(()=>safeParse('wr-history',[]));
  const [playlists,setPlaylists]=useState<UserPlaylist[]>(()=>safeParse('wr-user-playlists-v1',[])),[playlistDialog,setPlaylistDialog]=useState(false),[playlistTarget,setPlaylistTarget]=useState<DiscoveryTrack|null>(null),[playlistName,setPlaylistName]=useState(''),[expandedPlaylistId,setExpandedPlaylistId]=useState<string|null>(null);
  const [volume,setVolume]=useState(72),[muted,setMuted]=useState(false),[volumeOpen,setVolumeOpen]=useState(false),[nowPlaying,setNowPlaying]=useState<NowPlayingInfo|null>(null),[error,setError]=useState(''),[minBitrate,setMinBitrate]=useState(192),[fullPlayer,setFullPlayer]=useState(false),[selectedGenre,setSelectedGenre]=useState<Genre|null>(null),[eqOpen,setEqOpen]=useState(false),[eqEnabled,setEqEnabled]=useState(true),[eqValues,setEqValues]=useState<number[]>(()=>safeParse('wr-eq-values',[0,0,0,0,0])),[installPrompt,setInstallPrompt]=useState<any>(null),[installHelp,setInstallHelp]=useState(false);
  const [genreAudit,setGenreAudit]=useState<GenreAuditRow[]>([]),[auditRunning,setAuditRunning]=useState(false),[auditProgress,setAuditProgress]=useState(0);
  const [yandexSearchCopied,setYandexSearchCopied]=useState(false),[trackSearchOpen,setTrackSearchOpen]=useState(false);
  const [swipeDirection,setSwipeDirection]=useState<'left'|'right'>('left'),[fullPlayerClosing,setFullPlayerClosing]=useState(false);
+ const playbackRestored=useRef(false);
+ useEffect(()=>{
+  const saved=initialPlaybackSnapshot;
+  const element=audio.current;
+  if(!saved||!element){playbackRestored.current=true;return;}
+  if(saved.streamUrl&&(saved.current||saved.discoveryTrack)){
+   element.src=saved.streamUrl;
+   element.load();
+   const restorePosition=()=>{if(saved.time>0&&Number.isFinite(element.duration)&&element.duration>saved.time)element.currentTime=saved.time;};
+   element.addEventListener('loadedmetadata',restorePosition,{once:true});
+   if(saved.wasPlaying){
+    void element.play().then(()=>setPlaying(true)).catch(()=>{setPlaying(false);setError('Нажми Play, чтобы продолжить воспроизведение после обновления страницы.');});
+   }
+  }
+  playbackRestored.current=true;
+ },[]);
+ useEffect(()=>{
+  if(!playbackRestored.current)return;
+  const element=audio.current;
+  const snapshot:PlaybackSnapshot={section,current,discoveryTrack,discoveryTracks,streamUrl:element?.currentSrc||element?.src||'',time:element?.currentTime||0,wasPlaying:!!element&&!element.paused};
+  try{localStorage.setItem('wr-playback-snapshot',JSON.stringify(snapshot));}catch{}
+ },[section,current,discoveryTrack,discoveryTracks,playing]);
+ useEffect(()=>{
+  const element=audio.current;if(!element)return;
+  const save=()=>{if(!playbackRestored.current)return;try{const previous=readPlaybackSnapshot();if(previous)localStorage.setItem('wr-playback-snapshot',JSON.stringify({...previous,streamUrl:element.currentSrc||element.src||previous.streamUrl,time:element.currentTime||0,wasPlaying:!element.paused}));}catch{}};
+  element.addEventListener('timeupdate',save);window.addEventListener('pagehide',save);
+  return()=>{element.removeEventListener('timeupdate',save);window.removeEventListener('pagehide',save);};
+ },[]);
+
  const searchTrackOn=(provider:'yandex'|'spotify'|'soundcloud')=>{
   if(!discoveryTrack)return;
   const trackName=[discoveryTrack.title,discoveryTrack.artist].filter(Boolean).join(' ');
