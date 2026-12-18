@@ -393,7 +393,7 @@ export default function App(){
    ]);
    let results=uniqueStations([byName,byTag]);
    if(!results.length&&/liquid\\s*(funk|dnb)|liquid drum/i.test(term))results=await findStationsByGenre('Liquid Funk');
-   setStations(results.filter(s=>Number(s.bitrate)>=192));setActiveGenre('');setMinBitrate(192);setSection('Поиск');
+   setStations(results.filter(s=>Number(s.bitrate)>=192));setActiveGenre('');setMinBitrate(192);setSection('Радио');
    if(!results.some(s=>Number(s.bitrate)>=192))setError('Не найдены станции с подтверждённым битрейтом от 192 kbps.');
   }catch{setError('Ошибка поиска радиостанций');}finally{setLoading(false);}
  }
