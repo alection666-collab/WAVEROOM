@@ -635,3 +635,83 @@ header{background:#0c1019a8;backdrop-filter:blur(18px);-webkit-backdrop-filter:b
  .player.hasDiscoveryTrack .controls .icon{width:26px;height:30px;flex-basis:26px}
  .player.hasDiscoveryTrack .controls .playbtn{width:34px;height:34px;flex-basis:34px}
 }
+
+
+/* WAVEROOM full-width premium dock */
+.player{position:fixed;left:0;right:0;bottom:0;width:100vw;max-width:none;height:104px;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr) minmax(0,1fr);gap:clamp(12px,2.4vw,36px);padding:10px clamp(14px,2.6vw,42px);background:linear-gradient(180deg,#191b29f5,#0b0e17 72%);border-top:1px solid #77639d66;box-shadow:0 -16px 48px #0008,inset 0 1px #ffffff12}
+.player .now{min-width:0;max-width:100%}.player .playerCenter{width:100%;min-width:0}.player .volume{justify-self:end;display:flex;align-items:center;justify-content:flex-end;min-width:44px}
+.player .mini{width:54px;height:54px;border-radius:12px;box-shadow:0 5px 16px #0008,0 0 0 1px #a88bff35}
+.player .nowText{min-width:0}.player .now b{font-size:12px}.player .now small{font-size:9px}
+.player .playerVisualizer{width:min(100%,520px);height:30px}
+.player.hasDiscoveryTrack{height:112px;grid-template-columns:minmax(0,1fr) minmax(260px,1.8fr) minmax(52px,.7fr);padding-top:8px;padding-bottom:8px}
+.player.hasDiscoveryTrack .mini{width:54px;height:54px}
+.player.hasDiscoveryTrack .miniTrackWaveform{width:min(100%,760px);max-width:100%}
+.player .controls>div{gap:clamp(8px,1.2vw,18px)}
+.player .controls .playbtn{width:46px;height:46px;box-shadow:0 5px 0 #594b87,0 9px 22px #8f72e455,inset 0 1px #fff9}
+.player .controls .icon{width:38px;height:38px;border-radius:13px;background:linear-gradient(145deg,#25283a,#111520);border:1px solid #ffffff12;box-shadow:0 3px 0 #080a10}
+.player .volume .muteButton{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#25283a,#111520);border:1px solid #ffffff12;box-shadow:0 3px 0 #080a10}
+.brandmark{position:relative;isolation:isolate;width:43px;height:43px;border-radius:14px;background:linear-gradient(145deg,#e1d3ff 0%,#a78bfa 24%,#6252ad 62%,#25234b 100%);box-shadow:0 7px 0 #272044,0 10px 18px #0009,inset 0 2px 3px #fff9,inset 0 -5px 8px #17132f;transform:translateY(-1px)}
+.brandmark:before{content:"";position:absolute;inset:4px;border-radius:11px;border:1px solid #ffffff55;box-shadow:inset 0 1px 5px #fff4,0 1px 3px #17132f;pointer-events:none}
+.brandmark:after{content:"";position:absolute;inset:0;border-radius:14px;background:linear-gradient(135deg,#fff5,transparent 42%,#080b264f);pointer-events:none}
+.brandmark svg{position:relative;z-index:1;width:25px;height:25px;stroke:#fff;stroke-width:2.4;filter:drop-shadow(0 2px 1px #20143f) drop-shadow(0 0 7px #e1d4ff99)}
+.brand b{letter-spacing:2.5px;text-shadow:0 2px 0 #000,0 0 16px #9f82ff55}
+.discoverySearchType{display:flex;align-items:center;gap:4px;padding:4px;border:1px solid #303247;border-radius:12px;background:#0d111b;flex:0 0 auto}
+.discoverySearchType button{height:34px;padding:0 13px;border:0;border-radius:8px;background:transparent;color:#9299aa;font-size:10px;font-weight:800}
+.discoverySearchType button.active{background:linear-gradient(145deg,#b99eff,#8069d0);color:#171321;box-shadow:0 3px 0 #4c3b7b,inset 0 1px #fff9}
+.discoveryControls{align-items:center}
+.discoveryControls .musicLibrarySearch{flex:1;min-width:100px}
+.discoveryArtistGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:15px 0 24px}
+.discoveryArtistCard{display:flex;align-items:center;gap:13px;min-width:0;padding:13px;border:1px solid #303246;border-radius:15px;background:linear-gradient(145deg,#1c2030,#111520);text-align:left;box-shadow:inset 0 1px #ffffff0b,0 5px 14px #0003;transition:transform .18s,border-color .18s}
+.discoveryArtistCard:hover,.discoveryAlbumCard:hover{transform:translateY(-2px);border-color:#9c80e6}
+.discoveryArtistAvatar{width:58px;height:58px;flex:0 0 58px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:linear-gradient(145deg,#59477f,#20263a);color:#d9caff;box-shadow:0 4px 12px #0008,inset 0 1px #fff5}
+.discoveryArtistAvatar img{width:100%;height:100%;object-fit:cover}
+.discoveryArtistMeta{display:grid;gap:4px;min-width:0;flex:1}
+.discoveryArtistMeta b{display:flex;align-items:center;gap:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.discoveryArtistMeta b svg{flex:0 0 auto;color:#bba2ff}
+.discoveryArtistMeta small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#9299aa;font-size:9px}
+.artistArrow{transform:rotate(-90deg);color:#9e8bc9;flex:0 0 auto}
+.artistPageHeading{margin:18px 0 25px}
+.artistBack{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid #38354d;border-radius:9px;background:#171b28;color:#c9b8ff;font-size:10px;font-weight:750}
+.artistProfile{display:flex;align-items:center;gap:17px;margin-top:18px;padding:20px;border:1px solid #39334f;border-radius:18px;background:radial-gradient(ellipse at 10% 10%,#443466,#1a1b2c 60%,#111520);box-shadow:inset 0 1px #ffffff15,0 12px 30px #0004}
+.artistProfileImage{width:88px;height:88px;flex:0 0 88px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:#27223d;color:#cdbbff;box-shadow:0 7px 20px #0009,0 0 0 4px #ffffff10}
+.artistProfileImage img{width:100%;height:100%;object-fit:cover}
+.artistProfile h2{margin:5px 0;font-size:clamp(20px,3vw,30px)}
+.artistProfile p{margin:0;color:#a6a4b9;font-size:10px}
+.discoveryAlbumGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:14px 0 26px}
+.discoveryAlbumCard{display:grid;gap:8px;min-width:0;padding:9px;border:1px solid #303246;border-radius:14px;background:linear-gradient(145deg,#1c2030,#111520);text-align:left;transition:transform .18s,border-color .18s}
+.discoveryAlbumCover{position:relative;display:grid;place-items:center;aspect-ratio:1/1;overflow:hidden;border-radius:9px;background:radial-gradient(circle at 30% 20%,#44335e,#172331 75%);color:#c7b1ff}
+.discoveryAlbumCover img{width:100%;height:100%;object-fit:cover}
+.discoveryAlbumCover i{position:absolute;right:9px;bottom:9px;width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:#b89aff;color:#171321;box-shadow:0 4px 12px #0008}
+.discoveryAlbumCard>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+.discoveryAlbumCard>small{color:#969caf;font-size:9px}
+.artistAlbumHeading{display:flex;align-items:center;gap:14px;margin:18px 0 20px}
+.artistAlbumHeading>div{min-width:0;flex:1}
+.artistAlbumHeading h2{margin:5px 0 0;font-size:20px}
+.playAlbumButton{display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 15px;border:0;border-radius:11px;background:linear-gradient(145deg,#cbb6ff,#8e77d7);color:#171321;font-size:10px;font-weight:850;box-shadow:0 4px 0 #55447f,0 8px 18px #0005}
+.playAlbumButton:disabled{opacity:.5}
+.artistAllTracks{margin-top:24px}
+@media(max-width:900px){.discoveryAlbumGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){
+ .player{height:96px;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) 40px;gap:5px;padding:6px 10px}
+ .player .mini{width:42px;height:42px}.player .now{gap:8px}.player .now b{font-size:10px}.player .now small{font-size:8px}
+ .player.hasDiscoveryTrack{height:106px;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) 38px;padding:6px 9px;gap:5px}
+ .player.hasDiscoveryTrack .mini{width:42px;height:42px}
+ .player .controls>div{gap:4px}.player .controls .icon{width:30px;height:30px;flex-basis:30px}.player .controls .playbtn{width:37px;height:37px;flex-basis:37px}
+ .player .volume .muteButton{width:34px;height:34px}
+ .discoveryControls{flex-wrap:wrap}
+ .discoverySearchType{order:0}
+ .discoveryControls .musicLibrarySearch{order:1;flex:1 1 calc(100% - 130px)}
+ .discoveryControls>.discoveryRefresh{order:2}
+ .discoveryArtistGrid{grid-template-columns:1fr}
+ .discoveryAlbumGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .artistAlbumHeading{flex-wrap:wrap}.artistAlbumHeading>div{flex-basis:100%;order:3}
+ .playAlbumButton{margin-left:auto}
+}
+@media(max-width:420px){
+ .player{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 34px;padding-left:7px;padding-right:7px}
+ .player .nowQuality{display:none}.player .now b{font-size:9px}.player .now small{font-size:7px}
+ .player.hasDiscoveryTrack{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) 32px}
+ .player .controls>div{gap:1px}.player .controls .icon{width:26px;height:29px;flex-basis:26px}.player .controls .playbtn{width:34px;height:34px;flex-basis:34px}
+ .discoverySearchType button{padding:0 10px}
+ .artistProfile{padding:14px;gap:12px}.artistProfileImage{width:66px;height:66px;flex-basis:66px}
+}
