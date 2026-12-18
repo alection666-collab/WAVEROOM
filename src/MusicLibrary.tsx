@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Disc3, Search, Heart, RefreshCw, Play, Pause, AudioLines, Clock3, ChevronDown, ListPlus, UserRound, ArrowLeft, BadgeCheck, DiscAlbum } from 'lucide-react';
+import VoiceSearchButton from './VoiceSearchButton';
 
 export type DiscoveryTrack={id:string;title:string;artist:string;duration:number;artwork:string;genre:string;plays:number;streamUrl:string;permalink:string};
 type AudiusTrack={id?:string;title?:string;user?:{id?:string;name?:string};duration?:number;artwork?:{'150x150'?:string;'480x480'?:string;'1000x1000'?:string};genre?:string;play_count?:number;permalink?:string;is_stream_gated?:boolean;access?:string};
@@ -51,7 +52,7 @@ export default function MusicLibrary({onPlay,onAddToPlaylist,activeTrackId,playi
  return <section className="musicLibrary discovery">
   <form className="discoveryControls" onSubmit={submit}>
    <div className="discoverySearchType" role="group" aria-label="Что искать"><button type="button" className={searchType==='track'?'active':''} onClick={()=>{setSearchType('track');setSelectedArtist(null);setSelectedAlbum(null);setArtists([]);}}>Трек</button><button type="button" className={searchType==='artist'?'active':''} onClick={()=>{setSearchType('artist');setSelectedArtist(null);setSelectedAlbum(null);setArtists([]);}}>Артист</button></div>
-   <label className="musicLibrarySearch"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={searchType==='artist'?'Имя или псевдоним артиста…':'Название трека или исполнитель…'}/></label>
+   <label className="musicLibrarySearch"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={searchType==='artist'?'Имя или псевдоним артиста…':'Название трека или исполнитель…'}/><VoiceSearchButton onResult={text=>{setQuery(text);if(searchType==='artist')void loadArtists(text);else{setSelectedArtist(null);setSelectedAlbum(null);setArtists([]);void load(text,genre,mode,0,false);}}}/></label>
    <button className="discoveryRefresh" type="submit" disabled={loading}><Search size={16}/>{loading?'Ищем…':'Найти'}</button>
    {searchType==='track'&&<button className="discoveryRefresh" type="button" onClick={()=>void load(query,genre,mode,0,false)} disabled={loading}><RefreshCw size={16} className={loading?'spin':''}/></button>}
   </form>
