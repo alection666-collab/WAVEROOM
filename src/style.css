@@ -1022,3 +1022,29 @@ header{background:#0c1019a8;backdrop-filter:blur(18px);-webkit-backdrop-filter:b
 .fullDisc .discLabel{width:56%;height:56%;min-width:88px;min-height:88px;max-width:130px;max-height:130px}
 @media(max-width:650px){.fullDisc .discLabel{width:56%;height:56%;min-width:88px;min-height:88px}}
 @media(orientation:landscape) and (max-height:700px){.fullDisc .discLabel{width:56%;height:56%;min-width:82px;min-height:82px}}
+
+
+/* Music catalogue: persistent grid/list display switch; Audius-inspired horizontal rows */
+.musicLibrarySectionTitle{gap:12px;flex-wrap:wrap}
+.musicTrackViewToggle{display:flex;align-items:center;gap:4px;margin-left:auto;padding:3px;border:1px solid #343149;border-radius:11px;background:#10131d}
+.musicTrackViewToggle button{width:34px;height:31px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:#9298aa;cursor:pointer}
+.musicTrackViewToggle button.active{background:linear-gradient(145deg,#8f78cf,#624c9d);color:#fff;box-shadow:0 3px 10px #0005}
+.discoveryGrid.listView{display:grid;grid-template-columns:1fr;gap:8px}
+.discoveryGrid.listView .discoveryCard{display:flex;flex-direction:row;align-items:center;gap:0;min-height:94px;border-radius:12px}
+.discoveryGrid.listView .discoveryPlayCover{width:76px;height:76px;flex:0 0 76px;aspect-ratio:1/1;margin:8px;border-radius:9px}
+.discoveryGrid.listView .discoveryPlayCover>span{left:50%;bottom:auto;transform:translate(-50%,50%);padding:8px;border-radius:50%;background:#090b12b8}
+.discoveryGrid.listView .discoveryInfo{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto;align-items:center;gap:3px 12px;flex:1;padding:10px 12px 10px 4px}
+.discoveryGrid.listView .discoveryInfo>small{grid-column:1;grid-row:1;margin:0;font-size:8px}
+.discoveryGrid.listView .discoveryInfo>b{grid-column:1;grid-row:2;font-size:13px}
+.discoveryGrid.listView .discoveryInfo>span{grid-column:1;grid-row:3;margin:0;font-size:10px}
+.discoveryGrid.listView .discoveryCardActions{grid-column:2;grid-row:1/4;align-self:center;justify-content:flex-end;gap:6px;margin:0;padding:0;border:0}
+.discoveryGrid.listView .discoveryCardActions>button:first-child{width:auto;min-width:76px;height:32px;padding:0 10px;border:1px solid #51466e;border-radius:9px;background:#211d32;font-size:9px}
+.discoveryGrid.listView .discoveryCardActions .discoveryAddPlaylist,.discoveryGrid.listView .discoveryCardActions button:last-child{width:32px;height:32px}
+@media(max-width:600px){
+ .discoveryGrid.listView .discoveryPlayCover{width:62px;height:62px;flex-basis:62px;margin:7px}
+ .discoveryGrid.listView .discoveryInfo{gap:3px 7px;padding-right:8px}
+ .discoveryGrid.listView .discoveryInfo>b{font-size:11px}
+ .discoveryGrid.listView .discoveryCardActions{gap:4px}
+ .discoveryGrid.listView .discoveryCardActions>button:first-child{min-width:0;width:32px;padding:0;font-size:0}
+ .discoveryGrid.listView .discoveryCardActions>button:first-child:after{content:"▶";font-size:12px}
+}
