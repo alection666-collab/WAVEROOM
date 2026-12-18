@@ -227,8 +227,10 @@ export default function App(){
   if(!discoveryTrack)return;
   const trackName=[discoveryTrack.title,discoveryTrack.artist].filter(Boolean).join(' ');
   const url='https://music.yandex.ru/search?text='+encodeURIComponent(trackName);
-  // Open synchronously from the click so mobile browsers do not block the new tab.
-  const tab=window.open(url,'_blank','noopener,noreferrer');
+  // Open Yandex Music in a separate tab. Never navigate this player away:
+  // doing so would unmount the audio element and interrupt playback.
+  const tab=window.open(url,'_blank');
+  if(tab)tab.opener=null;
   try{
    if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(trackName);
    else{
@@ -237,9 +239,11 @@ export default function App(){
    setYandexSearchCopied(true);window.setTimeout(()=>setYandexSearchCopied(false),2200);
   }catch{
    setYandexSearchCopied(false);
-   if(!tab)window.location.href=url;
   }
-  if(!tab)window.location.href=url;
+  if(!tab){
+   setYandexSearchCopied(false);
+   window.alert('Браузер заблокировал новую вкладку. Разрешите всплывающие окна для WAVEROOM и нажмите кнопку ещё раз. Воспроизведение не остановлено.');
+  }
  };
  const stationSeed=useMemo(()=>{const id=current?.stationuuid||'waveroom';let h=0;for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))>>>0;return h;},[current?.stationuuid]);
  useEffect(()=>{loadPopular();},[]);
