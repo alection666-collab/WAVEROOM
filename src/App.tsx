@@ -382,6 +382,25 @@ export default function App(){
   function playPlaylist(list:UserPlaylist,track?:DiscoveryTrack){const ordered=playlistOrder(list);const start=track?ordered.findIndex(item=>item.id===track.id):-1;const sequence=start>0?[...ordered.slice(start),...ordered.slice(0,start)]:ordered;setDiscoveryTracks(sequence);setSection('Плейлисты');if(sequence[0])void playDiscovery(sequence[0]);}
   function togglePlaylistShuffle(listId:string){setPlaylists(previous=>previous.map(list=>list.id===listId?{...list,shuffle:!list.shuffle}:list));}
 
+ async function enableTrackAudioProcessing(element:HTMLAudioElement){
+  try{
+   if(!audioContext.current){
+    const Context=window.AudioContext||(window as any).webkitAudioContext;
+    if(!Context)return false;
+    const context:AudioContext=new Context();
+    const source=context.createMediaElementSource(element);
+    const frequencies=[60,250,1000,4000,12000];
+    const filters=frequencies.map((frequency,index)=>{const filter=context.createBiquadFilter();filter.type='peaking';filter.frequency.value=frequency;filter.Q.value=index===0||index===4?0.8:1;return filter;});
+    const meter=context.createAnalyser();meter.fftSize=256;
+    source.connect(filters[0]);for(let i=0;i<filters.length-1;i++)filters[i].connect(filters[i+1]);
+    filters[filters.length-1].connect(meter);meter.connect(context.destination);
+    audioContext.current=context;audioSource.current=source;eqFilters.current=filters;analyser.current=meter;
+    filters.forEach((filter,i)=>filter.gain.value=eqEnabled?(eqValues[i]||0):0);
+   }
+   if(audioContext.current.state==='suspended')await audioContext.current.resume();
+   return true;
+  }catch(error){console.warn('WAVEROOM EQ unavailable for this stream',error);return false;}
+ }
  async function playDiscovery(track:DiscoveryTrack){
   const element=audio.current;if(!element)return;
   const requestId=++playRequest.current;
@@ -402,7 +421,7 @@ export default function App(){
    }
    if(requestId!==playRequest.current)return;
    if(!streamUrl)throw new Error('Поток не предоставлен');
-   element.pause();element.loop=repeatTrack;element.removeAttribute('crossorigin');element.src=streamUrl;element.load();
+   element.pause();element.loop=repeatTrack;element.crossOrigin='anonymous';const eqReady=await enableTrackAudioProcessing(element);if(!eqReady)element.removeAttribute('crossorigin');element.src=streamUrl;element.load();
    await element.play();if(requestId===playRequest.current){setPlaying(true);setError('');}
   }catch{
    if(requestId===playRequest.current){setPlaying(false);setError('Не удалось запустить этот трек: Audius не предоставил рабочий поток. Попробуй другой трек.');}
