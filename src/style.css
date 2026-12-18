@@ -1000,3 +1000,14 @@ header{background:#0c1019a8;backdrop-filter:blur(18px);-webkit-backdrop-filter:b
 
 /* Keep Music genre chips horizontally scrollable without triggering section swipes */
 .musicGenreFilters{touch-action:pan-x;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;}
+
+/* WAVEROOM voice search */
+.voiceSearchButton{position:relative;flex:0 0 34px;width:34px;height:34px;border:1px solid #39334f;border-radius:10px;background:linear-gradient(145deg,#211d32,#151925);color:#bda8ff;display:inline-flex;align-items:center;justify-content:center;padding:0;transition:background .18s,border-color .18s,transform .18s}
+.voiceSearchButton:hover{border-color:#9c80ee;background:#29213f}
+.voiceSearchButton.listening{color:#fff;background:linear-gradient(145deg,#a477ff,#6750c5);border-color:#c3a9ff;box-shadow:0 0 0 4px #a477ff22,0 0 22px #a477ff55}
+.voiceSearchPulse{position:absolute;inset:-5px;border:1px solid #b99aff;border-radius:13px;animation:voicePulse 1.15s ease-out infinite;pointer-events:none}
+.voiceSearchUnsupported{position:absolute;right:-3px;top:-3px;width:14px;height:14px;border-radius:50%;background:#512c3a;color:#ffb4c3;display:grid;place-items:center}
+@keyframes voicePulse{0%{transform:scale(.88);opacity:.85}100%{transform:scale(1.35);opacity:0}}
+.search .voiceSearchButton{margin-left:auto;flex-shrink:0}
+.musicLibrarySearch .voiceSearchButton{margin-left:4px;flex-shrink:0}
+@media(prefers-reduced-motion:reduce){.voiceSearchPulse{animation:none}}
