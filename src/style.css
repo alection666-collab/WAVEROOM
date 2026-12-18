@@ -989,3 +989,11 @@ header{background:#0c1019a8;backdrop-filter:blur(18px);-webkit-backdrop-filter:b
 @keyframes fullDiscEnter{from{opacity:0;transform:scale(.72) rotate(-22deg)}to{opacity:1;transform:scale(1) rotate(0)}}
 @keyframes fullPlayerContentIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.section-transition.left,.section-transition.right,.fullOverlay,.fullOverlay.closing,.fullOverlay .fullDisc,.fullOverlay .eyebrow,.fullOverlay h1,.fullOverlay>p,.fullOverlay .fullQuality,.fullOverlay .fullControls,.fullOverlay .fullWave,.fullOverlay .fullTrackWaveform,.fullOverlay .fullLiveState,.fullOverlay .fullStationActions,.fullOverlay .fullVolume,.fullOverlay .fullEqToggle,.fullOverlay .fullEqPanel{animation:none!important;filter:none!important;transform:none!important}}
+
+
+/* Reliable horizontal section swipes on touch devices */
+@media (hover: none) and (pointer: coarse){
+ .shell{touch-action:pan-y;overscroll-behavior-x:contain}
+ .sidebar nav{touch-action:pan-x;overscroll-behavior-x:contain}
+ .player,.fullOverlay{touch-action:pan-y}
+}
