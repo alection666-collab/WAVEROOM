@@ -457,14 +457,15 @@ export default function App(){
  function handleMenuSwipeStart(e:React.TouchEvent<HTMLElement>){const target=e.target as HTMLElement;if(target.closest('input[type="range"],.playlistDialog,.eqPanel,.genreModal')){menuSwipeStart.current=null;return;}const t=e.changedTouches[0];menuSwipeStart.current=t?{x:t.clientX,y:t.clientY}:null;}
  function handleMenuSwipeEnd(e:React.TouchEvent<HTMLElement>){if(!menuSwipeStart.current)return;const t=e.changedTouches[0];const dx=t.clientX-menuSwipeStart.current.x,dy=t.clientY-menuSwipeStart.current.y;menuSwipeStart.current=null;if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.25)return;const routes=['Обзор','Music','Плейлисты','Избранное','История','Очередь','Настройки'];const active=['Жанры','Поиск','Радио'].includes(section)?'Обзор':section;const index=routes.indexOf(active);if(index<0)return;const next=dx<0?index+1:index-1;if(next>=0&&next<routes.length)setSection(routes[next]);}
 
- function handlePlayerTouchStart(e:React.TouchEvent<HTMLElement>){const target=e.target as HTMLElement;if(target.closest('button,input,select')){touchStart.current=null;return;}const t=e.changedTouches[0];touchStart.current=t?{x:t.clientX,y:t.clientY}:null;}
+ function handlePlayerTouchStart(e:React.TouchEvent<HTMLElement>){e.stopPropagation();const target=e.target as HTMLElement;if(target.closest('button,input,select')){touchStart.current=null;return;}const t=e.changedTouches[0];touchStart.current=t?{x:t.clientX,y:t.clientY}:null;}
  function handlePlayerTouchEnd(e:React.TouchEvent<HTMLElement>){
-  if(!touchStart.current)return;
-  const t=e.changedTouches[0];const dx=t.clientX-touchStart.current.x;const dy=t.clientY-touchStart.current.y;touchStart.current=null;
-  if(dy < -55 && Math.abs(dy)>Math.abs(dx)*1.2){setFullPlayer(true);setVolumeOpen(false);return;}if(dy > 70 && Math.abs(dy)>Math.abs(dx)*1.2&&fullPlayer){setFullPlayer(false);return;}
-  // Горизонтальные свайпы обрабатываются глобально на уровне .shell:
-  // Radio ↔ Music независимо от того, где начался жест.
- }
+   e.stopPropagation();
+   if(!touchStart.current)return;
+   const t=e.changedTouches[0];const dx=t.clientX-touchStart.current.x;const dy=t.clientY-touchStart.current.y;touchStart.current=null;
+   if(dy < -55 && Math.abs(dy)>Math.abs(dx)*1.2){setFullPlayer(true);setVolumeOpen(false);return;}
+   if(dy > 70 && Math.abs(dy)>Math.abs(dx)*1.2&&fullPlayer){setFullPlayer(false);return;}
+   if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.2){if(dx<0)playNext();else playPrevious();}
+  }
  const filteredStations=useMemo(()=>stations.filter(s=>s.stationuuid.startsWith('record-')||!minBitrate||s.bitrate>=minBitrate),[stations,minBitrate]);
  const visibleRaw=section==='Избранное'?favorites:section==='История'?history:section==='Очередь'?queue:filteredStations;
  const hiddenStationIds=new Set(hiddenStations.map(station=>station.stationuuid));
