@@ -8,6 +8,8 @@ type AudiusUser={id:string;name?:string;handle?:string;profile_picture?:{'150x15
 type AudiusAlbum={id:string;playlist_name?:string;name?:string;artwork?:{'150x150'?:string;'480x480'?:string};track_count?:number;permalink?:string;description?:string};
 const APIS=['https://discoveryprovider.audius.co/v1','https://discoveryprovider2.audius.co/v1','https://discoveryprovider3.audius.co/v1','https://discoveryprovider4.audius.co/v1','https://api.audius.co/v1'],PAGE_SIZE=100,APP_NAME='WAVEROOM';
 const CACHE='wr-audius-discovery-v2',FAV='wr-audius-favorites-v1';
+// Audius API key is designed for browser-side read requests; never place the Bearer token here.
+const AUDIUS_API_KEY='0xcd2acda1b454e78b8d3dcba53e10182ead1c6628';
 const cacheKey=(term:string,g:string,sort:string)=>CACHE+'-'+btoa(unescape(encodeURIComponent([term.trim().toLowerCase(),g,sort].join('|'))));
 function readGenreCache(key:string):DiscoveryTrack[]|null{try{const x=JSON.parse(localStorage.getItem(key)||'null');return Array.isArray(x?.items)?x.items:null}catch{return null}}
 const GENRES=['Все жанры','Drum & Bass','House','Techno','Breakbeat','Electronic','Hip-Hop/Rap','Rock','Pop','R&B/Soul','Jazz','Classical','Reggae','Country','Blues','Metal','Alternative','Folk','Ambient','Funk','Punk','Latin','World'];
@@ -16,7 +18,7 @@ function readFav():string[]{try{const x=JSON.parse(localStorage.getItem(FAV)||'[
 function mapTrack(t:AudiusTrack):DiscoveryTrack|null{if(!t.id||!t.title||t.is_stream_gated||t.access==='blocked')return null;return{id:t.id,title:t.title,artist:t.user?.name||'Неизвестный артист',duration:Number(t.duration)||0,artwork:t.artwork?.['480x480']||t.artwork?.['150x150']||t.artwork?.['1000x1000']||'',genre:t.genre||'Electronic',plays:Number(t.play_count)||0,streamUrl:APIS[0]+'/tracks/'+encodeURIComponent(t.id)+'/stream?app_name='+APP_NAME,permalink:t.permalink||''};}
 function duration(n:number){if(!n)return'—:—';return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}
 async function audiusJson(path:string,signal?:AbortSignal):Promise<any>{
- const attempts=APIS.map(async host=>{const requestSignal=signal?AbortSignal.any([signal,AbortSignal.timeout(9000)]):AbortSignal.timeout(9000);const response=await fetch(host+path,{signal:requestSignal,headers:{Accept:'application/json'}});if(!response.ok)throw new Error(host+' · HTTP '+response.status);const body=await response.json();if(!body||!('data'in body))throw new Error(host+' · неожиданный ответ API');return body;});
+ const attempts=APIS.map(async host=>{const requestSignal=signal?AbortSignal.any([signal,AbortSignal.timeout(9000)]):AbortSignal.timeout(9000);const response=await fetch(host+path,{signal:requestSignal,headers:{Accept:'application/json','X-API-Key':AUDIUS_API_KEY}});if(!response.ok)throw new Error(host+' · HTTP '+response.status);const body=await response.json();if(!body||!('data'in body))throw new Error(host+' · неожиданный ответ API');return body;});
  return new Promise<any>((resolve,reject)=>{let remaining=attempts.length;const errors:string[]=[];attempts.forEach(p=>p.then(resolve,error=>{errors.push(error instanceof Error?error.message:String(error));remaining--;if(remaining===0)reject(new Error(errors.slice(0,4).join(' | ')||'Все серверы Audius недоступны'))}))});
 }
 type Props={onPlay:(track:DiscoveryTrack)=>void;onAddToPlaylist?:(track:DiscoveryTrack)=>void;activeTrackId:string|null;playing:boolean;onTracksChange?:(tracks:DiscoveryTrack[])=>void};
