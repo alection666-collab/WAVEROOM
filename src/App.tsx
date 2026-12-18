@@ -239,10 +239,9 @@ export default function App(){
    const restorePosition=()=>{if(saved.time>0&&Number.isFinite(element.duration)&&element.duration>saved.time)element.currentTime=saved.time;};
    element.addEventListener('loadedmetadata',restorePosition,{once:true});
    if(saved.wasPlaying){
-    void element.play().then(()=>setPlaying(true)).catch(()=>{setPlaying(false);setError('Нажми Play, чтобы продолжить воспроизведение после обновления страницы.');});
-   }
-  }
-  playbackRestored.current=true;
+    void element.play().then(()=>setPlaying(true)).catch(()=>{setPlaying(false);setError('Нажми Play, чтобы продолжить воспроизведение после обновления страницы.');}).finally(()=>{playbackRestored.current=true;});
+   }else playbackRestored.current=true;
+  }else playbackRestored.current=true;
  },[]);
  useEffect(()=>{
   if(!playbackRestored.current)return;
