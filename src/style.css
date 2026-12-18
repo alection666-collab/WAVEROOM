@@ -717,69 +717,73 @@ header{background:#0c1019a8;backdrop-filter:blur(18px);-webkit-backdrop-filter:b
 }
 
 
-/* Mobile dock correction: full-width, vertically stacked and centered */
+/* Compact mobile mini-player: preserve the app's usable screen area */
 @media(max-width:760px){
  footer.player,footer.player.hasDiscoveryTrack{
   position:fixed!important;left:0!important;right:0!important;bottom:0!important;
   width:100%!important;max-width:none!important;box-sizing:border-box!important;
   display:grid!important;grid-template-columns:minmax(0,1fr)!important;
-  grid-template-rows:auto auto!important;align-items:center!important;
-  gap:5px!important;height:132px!important;min-height:132px!important;
-  padding:9px 14px calc(9px + env(safe-area-inset-bottom,0px))!important;
-  border-radius:17px 17px 0 0!important;
+  grid-template-rows:32px 36px!important;align-content:center!important;
+  gap:2px!important;height:82px!important;min-height:82px!important;
+  padding:5px 12px calc(5px + env(safe-area-inset-bottom,0px))!important;
+  border-radius:14px 14px 0 0!important;
   background:linear-gradient(180deg,#1b1d2cfb 0%,#10131dfc 55%,#090c14 100%)!important;
-  box-shadow:0 -12px 35px #0009,inset 0 1px #ffffff18!important;
+  box-shadow:0 -8px 24px #0008,inset 0 1px #ffffff18!important;
   z-index:100!important;
  }
  footer.player>.now{
   grid-column:1!important;grid-row:1!important;width:100%!important;
   max-width:none!important;min-width:0!important;justify-content:center!important;
-  padding:0 54px 0 0!important;gap:10px!important;
+  padding:0 44px 0 0!important;gap:8px!important;height:32px!important;
  }
- footer.player>.now .mini{width:39px!important;height:39px!important;flex:0 0 39px!important}
- footer.player>.now .nowText{min-width:0!important;text-align:left!important}
+ footer.player>.now .mini{width:32px!important;height:32px!important;flex:0 0 32px!important;border-radius:7px!important}
+ footer.player>.now .nowText{min-width:0!important;text-align:left!important;line-height:1.15!important}
  footer.player>.now .nowText b,footer.player>.now .nowText small{display:block!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+ footer.player>.now .nowText b{font-size:10px!important}
+ footer.player>.now .nowText small{font-size:8px!important}
  footer.player>.now .nowQuality{display:none!important}
  footer.player>.playerCenter{
   grid-column:1!important;grid-row:2!important;width:100%!important;min-width:0!important;
-  display:flex!important;flex-direction:column!important;align-items:center!important;
-  justify-content:center!important;gap:4px!important;
+  height:36px!important;display:flex!important;flex-direction:row!important;
+  align-items:center!important;justify-content:center!important;gap:0!important;
  }
  footer.player>.playerCenter>.controls{
-  width:100%!important;display:flex!important;flex-direction:row!important;
+  width:100%!important;height:36px!important;display:flex!important;flex-direction:row!important;
   align-items:center!important;justify-content:center!important;gap:0!important;
  }
  footer.player>.playerCenter>.controls>div{
-  width:100%!important;display:flex!important;align-items:center!important;
-  justify-content:center!important;gap:clamp(12px,4vw,25px)!important;
-  min-height:40px!important;
+  width:100%!important;height:36px!important;min-height:36px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  gap:clamp(13px,4vw,23px)!important;
  }
  footer.player>.playerCenter>.controls .icon{
-  width:34px!important;height:34px!important;flex:0 0 34px!important;
+  width:30px!important;height:30px!important;flex:0 0 30px!important;
  }
  footer.player>.playerCenter>.controls .playbtn{
-  width:43px!important;height:43px!important;flex:0 0 43px!important;
+  width:36px!important;height:36px!important;flex:0 0 36px!important;
  }
  footer.player>.playerCenter>.controls>small{display:none!important}
  footer.player>.playerCenter>.miniTrackWaveform,
- footer.player>.playerCenter>.playerVisualizer{
-  display:flex!important;width:100%!important;max-width:none!important;
-  height:24px!important;margin:0 auto!important;align-self:stretch!important;
- }
- footer.player>.playerCenter .miniTrackWaveBars{height:16px!important}
- footer.player>.playerCenter .miniTrackWaveTimes{font-size:7px!important}
+ footer.player>.playerCenter>.playerVisualizer{display:none!important}
  footer.player>.volume{
-  position:absolute!important;right:12px!important;top:9px!important;
+  position:absolute!important;right:8px!important;top:5px!important;
   display:flex!important;align-items:center!important;justify-content:center!important;
-  width:40px!important;min-width:40px!important;grid-column:auto!important;grid-row:auto!important;
+  width:34px!important;min-width:34px!important;grid-column:auto!important;grid-row:auto!important;
  }
- footer.player>.volume .muteButton{width:36px!important;height:36px!important;flex:0 0 36px!important}
- footer.player>.volume .volumePopover{right:0!important;bottom:calc(100% + 10px)!important}
+ footer.player>.volume .muteButton{width:30px!important;height:30px!important;flex:0 0 30px!important}
+ footer.player>.volume .volumePopover{right:0!important;bottom:calc(100% + 8px)!important}
 }
 @media(max-width:420px){
- footer.player,footer.player.hasDiscoveryTrack{height:128px!important;min-height:128px!important;padding-left:10px!important;padding-right:10px!important}
- footer.player>.now{padding-right:48px!important}
- footer.player>.playerCenter>.controls>div{gap:clamp(10px,3.8vw,19px)!important}
- footer.player>.playerCenter>.controls .icon{width:32px!important;height:32px!important;flex-basis:32px!important}
- footer.player>.playerCenter>.controls .playbtn{width:41px!important;height:41px!important;flex-basis:41px!important}
+ footer.player,footer.player.hasDiscoveryTrack{
+  height:78px!important;min-height:78px!important;
+  grid-template-rows:30px 34px!important;
+  padding-left:9px!important;padding-right:9px!important;
+ }
+ footer.player>.now{height:30px!important;padding-right:40px!important}
+ footer.player>.now .mini{width:30px!important;height:30px!important;flex-basis:30px!important}
+ footer.player>.playerCenter,footer.player>.playerCenter>.controls,
+ footer.player>.playerCenter>.controls>div{height:34px!important;min-height:34px!important}
+ footer.player>.playerCenter>.controls .icon{width:28px!important;height:28px!important;flex-basis:28px!important}
+ footer.player>.playerCenter>.controls .playbtn{width:34px!important;height:34px!important;flex-basis:34px!important}
+ footer.player>.volume{top:4px!important;right:6px!important}
 }
