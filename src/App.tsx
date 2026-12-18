@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import MusicLibrary, { type DiscoveryTrack } from './MusicLibrary';
-import { Activity, AudioLines, Heart, History, Home, ListMusic, Radio, Search, Settings2, SkipBack, SkipForward, Play, Pause, Volume2, VolumeX, Waves, Signal, LoaderCircle, Maximize2, X, Plus, SlidersHorizontal, ListPlus, Repeat2, Music2, Download, FolderInput, EyeOff, Undo2 } from 'lucide-react';
+import { Activity, AudioLines, Heart, History, Home, ListMusic, Radio, Search, Settings2, SkipBack, SkipForward, Play, Pause, Volume2, VolumeX, Waves, Signal, LoaderCircle, Maximize2, X, Plus, SlidersHorizontal, ListPlus, Repeat2, Music2, Download, FolderInput, EyeOff, Undo2, Shuffle } from 'lucide-react';
 
 type Station={stationuuid:string;name:string;country:string;countrycode?:string;tags:string;url_resolved:string;fallbackUrls?:string[];favicon:string;bitrate:number;codec:string;lastcheckok?:number|boolean;lastchecktime_iso8601?:string;hls?:number;clickcount?:number};
 type GenreAuditRow={name:string;count:number;status:'found'|'empty'|'error'};
@@ -191,7 +191,7 @@ const genres:Genre[]=[
 ];
 const safeParse=<T,>(key:string,fallback:T):T=>{try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch{return fallback}};
 type NowPlayingInfo={title:string;artist?:string};
-type UserPlaylist={id:string;name:string;tracks:DiscoveryTrack[]};
+type UserPlaylist={id:string;name:string;tracks:DiscoveryTrack[];shuffle?:boolean};
 async function fetchNowPlaying(station:Station):Promise<NowPlayingInfo|null>{
  try{
   const stream=new URL(station.url_resolved);
@@ -219,7 +219,7 @@ export default function App(){
  const [trackWaveform,setTrackWaveform]=useState<number[]>([]),[trackTime,setTrackTime]=useState(0),[trackDuration,setTrackDuration]=useState(0),[repeatTrack,setRepeatTrack]=useState(false);
  const [discoveryTrack,setDiscoveryTrack]=useState<DiscoveryTrack|null>(null),[discoveryTracks,setDiscoveryTracks]=useState<DiscoveryTrack[]>([]),[stations,setStations]=useState<Station[]>([]),[activeGenre,setActiveGenre]=useState(''),[refreshingGenre,setRefreshingGenre]=useState(false),[protectedByGenre,setProtectedByGenre]=useState<Record<string,Station[]>>(()=>safeParse('wr-protected-stations',{})),[manualGenreAssignments,setManualGenreAssignments]=useState<Record<string,{genre:string;station:Station}>>(()=>safeParse('wr-manual-genre-assignments',{})),[movingStationId,setMovingStationId]=useState(''),[hiddenStations,setHiddenStations]=useState<Station[]>(()=>safeParse('wr-hidden-stations',[])),[current,setCurrent]=useState<Station|null>(null),[playing,setPlaying]=useState(false),[loading,setLoading]=useState(false),[query,setQuery]=useState(''),[section,setSection]=useState('Обзор');
  const [favorites,setFavorites]=useState<Station[]>(()=>safeParse('wr-favorites',[])),[history,setHistory]=useState<Station[]>(()=>safeParse('wr-history',[])),[queue,setQueue]=useState<Station[]>(()=>safeParse('wr-queue',[]));
- const [playlists,setPlaylists]=useState<UserPlaylist[]>(()=>safeParse('wr-user-playlists-v1',[])),[playlistDialog,setPlaylistDialog]=useState(false),[playlistTarget,setPlaylistTarget]=useState<DiscoveryTrack|null>(null),[playlistName,setPlaylistName]=useState('');
+ const [playlists,setPlaylists]=useState<UserPlaylist[]>(()=>safeParse('wr-user-playlists-v1',[])),[playlistDialog,setPlaylistDialog]=useState(false),[playlistTarget,setPlaylistTarget]=useState<DiscoveryTrack|null>(null),[playlistName,setPlaylistName]=useState(''),[expandedPlaylistId,setExpandedPlaylistId]=useState<string|null>(null);
  const [volume,setVolume]=useState(72),[muted,setMuted]=useState(false),[volumeOpen,setVolumeOpen]=useState(false),[nowPlaying,setNowPlaying]=useState<NowPlayingInfo|null>(null),[error,setError]=useState(''),[minBitrate,setMinBitrate]=useState(192),[fullPlayer,setFullPlayer]=useState(false),[selectedGenre,setSelectedGenre]=useState<Genre|null>(null),[eqOpen,setEqOpen]=useState(false),[eqEnabled,setEqEnabled]=useState(true),[eqValues,setEqValues]=useState<number[]>(()=>safeParse('wr-eq-values',[0,0,0,0,0])),[installPrompt,setInstallPrompt]=useState<any>(null),[installHelp,setInstallHelp]=useState(false);
  const [genreAudit,setGenreAudit]=useState<GenreAuditRow[]>([]),[auditRunning,setAuditRunning]=useState(false),[auditProgress,setAuditProgress]=useState(0);
  const stationSeed=useMemo(()=>{const id=current?.stationuuid||'waveroom';let h=0;for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))>>>0;return h;},[current?.stationuuid]);
@@ -377,7 +377,10 @@ export default function App(){
  }
  function openPlaylistDialog(track:DiscoveryTrack|null=discoveryTrack){setPlaylistTarget(track);setPlaylistName('');setPlaylistDialog(true);}
  function addTrackToPlaylist(playlistId:string,track:DiscoveryTrack){setPlaylists(previous=>previous.map(list=>list.id===playlistId?{...list,tracks:list.tracks.some(item=>item.id===track.id)?list.tracks:[...list.tracks,track]}:list));setPlaylistDialog(false);setError('Трек добавлен в плейлист.');}
- function createPlaylist(event:React.FormEvent){event.preventDefault();const name=playlistName.trim();if(!name)return;const id=typeof crypto!=='undefined'&&'randomUUID'in crypto?crypto.randomUUID():String(Date.now());setPlaylists(previous=>[...previous,{id,name,tracks:playlistTarget?[playlistTarget]:[]}]);setPlaylistDialog(false);setPlaylistName('');setError(playlistTarget?'Плейлист создан, трек добавлен.':'Плейлист создан.');}
+ function createPlaylist(event:React.FormEvent){event.preventDefault();const name=playlistName.trim();if(!name)return;const id=typeof crypto!=='undefined'&&'randomUUID'in crypto?crypto.randomUUID():String(Date.now());setPlaylists(previous=>[...previous,{id,name,tracks:playlistTarget?[playlistTarget]:[],shuffle:false}]);setPlaylistDialog(false);setPlaylistName('');setError(playlistTarget?'Плейлист создан, трек добавлен.':'Плейлист создан.');}
+  function playlistOrder(list:UserPlaylist){const tracks=[...list.tracks];if(list.shuffle){for(let i=tracks.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[tracks[i],tracks[j]]=[tracks[j],tracks[i]];}}return tracks;}
+  function playPlaylist(list:UserPlaylist,track?:DiscoveryTrack){const ordered=playlistOrder(list);const start=track?ordered.findIndex(item=>item.id===track.id):-1;const sequence=start>0?[...ordered.slice(start),...ordered.slice(0,start)]:ordered;setDiscoveryTracks(sequence);setSection('Плейлисты');if(sequence[0])void playDiscovery(sequence[0]);}
+  function togglePlaylistShuffle(listId:string){setPlaylists(previous=>previous.map(list=>list.id===listId?{...list,shuffle:!list.shuffle}:list));}
 
  async function playDiscovery(track:DiscoveryTrack){
   const element=audio.current;if(!element)return;
@@ -452,7 +455,7 @@ export default function App(){
  const touchStart=useRef<{x:number;y:number}|null>(null);
  const menuSwipeStart=useRef<{x:number;y:number}|null>(null);
  function handleMenuSwipeStart(e:React.TouchEvent<HTMLElement>){const target=e.target as HTMLElement;if(target.closest('input[type="range"],.playlistDialog,.eqPanel,.genreModal')){menuSwipeStart.current=null;return;}const t=e.changedTouches[0];menuSwipeStart.current=t?{x:t.clientX,y:t.clientY}:null;}
- function handleMenuSwipeEnd(e:React.TouchEvent<HTMLElement>){if(!menuSwipeStart.current)return;const t=e.changedTouches[0];const dx=t.clientX-menuSwipeStart.current.x,dy=t.clientY-menuSwipeStart.current.y;menuSwipeStart.current=null;if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.25)return;const isRadio=['Обзор','Жанры','Поиск','Радио'].includes(section);if(isRadio&&dx<0)setSection('Music');else if(section==='Music'&&dx>0)setSection('Обзор');}
+ function handleMenuSwipeEnd(e:React.TouchEvent<HTMLElement>){if(!menuSwipeStart.current)return;const t=e.changedTouches[0];const dx=t.clientX-menuSwipeStart.current.x,dy=t.clientY-menuSwipeStart.current.y;menuSwipeStart.current=null;if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.25)return;const routes=['Обзор','Music','Плейлисты','Избранное','История','Очередь','Настройки'];const active=['Жанры','Поиск','Радио'].includes(section)?'Обзор':section;const index=routes.indexOf(active);if(index<0)return;const next=dx<0?index+1:index-1;if(next>=0&&next<routes.length)setSection(routes[next]);}
 
  function handlePlayerTouchStart(e:React.TouchEvent<HTMLElement>){const target=e.target as HTMLElement;if(target.closest('button,input,select')){touchStart.current=null;return;}const t=e.changedTouches[0];touchStart.current=t?{x:t.clientX,y:t.clientY}:null;}
  function handlePlayerTouchEnd(e:React.TouchEvent<HTMLElement>){
