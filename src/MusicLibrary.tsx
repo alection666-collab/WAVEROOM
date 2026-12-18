@@ -12,7 +12,7 @@ const CACHE='wr-audius-discovery-v2',FAV='wr-audius-favorites-v1';
 const AUDIUS_API_KEY='0xcd2acda1b454e78b8d3dcba53e10182ead1c6628';
 const cacheKey=(term:string,g:string,sort:string)=>CACHE+'-'+btoa(unescape(encodeURIComponent([term.trim().toLowerCase(),g,sort].join('|'))));
 function readGenreCache(key:string):DiscoveryTrack[]|null{try{const x=JSON.parse(localStorage.getItem(key)||'null');return Array.isArray(x?.items)?x.items:null}catch{return null}}
-const GENRES=['Все жанры','Drum & Bass','House','Techno','Breakbeat','Electronic','Hip-Hop/Rap','Rock','Pop','R&B/Soul','Jazz','Classical','Reggae','Country','Blues','Metal','Alternative','Folk','Ambient','Funk','Punk','Latin','World'];
+const GENRES=['Все жанры','Drum & Bass','House','Techno','Breakbeat','Hip-Hop/Rap','Rock','Pop','R&B/Soul','Jazz','Classical','Reggae','Blues','Metal','Alternative','Ambient','Funk'];
 function readCache():DiscoveryTrack[]{try{const x=JSON.parse(localStorage.getItem(CACHE)||'null');return Array.isArray(x?.items)?x.items:[]}catch{return[]}}
 function readFav():string[]{try{const x=JSON.parse(localStorage.getItem(FAV)||'[]');return Array.isArray(x)?x:[]}catch{return[]}}
 function mapTrack(t:AudiusTrack):DiscoveryTrack|null{if(!t.id||!t.title||t.is_stream_gated||t.access==='blocked')return null;return{id:t.id,title:t.title,artist:t.user?.name||'Неизвестный артист',duration:Number(t.duration)||0,artwork:t.artwork?.['480x480']||t.artwork?.['150x150']||t.artwork?.['1000x1000']||'',genre:t.genre||'Electronic',plays:Number(t.play_count)||0,streamUrl:APIS[0]+'/tracks/'+encodeURIComponent(t.id)+'/stream?app_name='+APP_NAME,permalink:t.permalink||''};}
