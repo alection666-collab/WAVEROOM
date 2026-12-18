@@ -1,18 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <defs>
- <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#172b3b"/><stop offset=".52" stop-color="#202347"/><stop offset="1" stop-color="#321e4d"/></linearGradient>
- <linearGradient id="wave" x1="92" y1="80" x2="420" y2="430" gradientUnits="userSpaceOnUse"><stop stop-color="#9cf7ff"/><stop offset=".48" stop-color="#9b8cff"/><stop offset="1" stop-color="#e1a5ff"/></linearGradient>
- <filter id="glow"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#06172d"/><stop offset=".55" stop-color="#090b20"/><stop offset="1" stop-color="#21072f"/></linearGradient>
+ <linearGradient id="w" x1="100" y1="105" x2="420" y2="400" gradientUnits="userSpaceOnUse"><stop stop-color="#11d9ff"/><stop offset=".42" stop-color="#2868ff"/><stop offset=".72" stop-color="#a42cff"/><stop offset="1" stop-color="#f22ee8"/></linearGradient>
+ <linearGradient id="wave" x1="50" y1="0" x2="460" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#00d9ff"/><stop offset=".5" stop-color="#e7edff"/><stop offset="1" stop-color="#ed32f5"/></linearGradient>
+ <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
-<rect width="512" height="512" rx="116" fill="url(#bg)"/>
-<rect x="18" y="18" width="476" height="476" rx="102" fill="none" stroke="#b8caff" stroke-opacity=".3" stroke-width="3"/>
-<rect x="48" y="48" width="416" height="416" rx="78" fill="none" stroke="#9edfff" stroke-opacity=".12" stroke-width="3"/>
-<path d="M75 186c45-64 91-64 136 0s91 64 136 0 65-57 90-30" fill="none" stroke="#20213e" stroke-width="38" stroke-linecap="round" transform="translate(0 13)"/>
-<g fill="none" stroke="url(#wave)" stroke-width="30" stroke-linecap="round" filter="url(#glow)">
- <path d="M75 178c45-64 91-64 136 0s91 64 136 0 65-57 90-30"/>
- <path d="M75 282c45-64 91-64 136 0s91 64 136 0 65-57 90-30"/>
-</g>
-<path d="M118 380h276" fill="none" stroke="#e8e4ff" stroke-width="18" stroke-linecap="round" opacity=".85"/>
-<circle cx="414" cy="380" r="13" fill="#9cf7ff"/>
-<circle cx="256" cy="230" r="13" fill="#fff" opacity=".9"/>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<rect x="14" y="14" width="484" height="484" rx="100" fill="none" stroke="url(#w)" stroke-width="3" opacity=".8"/>
+<path d="M91 143h44c15 0 22 7 29 22l47 111 38-105c7-19 18-28 33-28s26 9 33 28l38 105 47-111c7-15 14-22 29-22h30l-79 197c-8 20-20 29-38 29-17 0-28-9-35-28l-35-91-35 91c-7 19-18 28-35 28-18 0-30-9-38-29z" fill="url(#w)" filter="url(#glow)"/>
+<path d="M40 258h32m336 0h64" stroke="url(#wave)" stroke-width="7" stroke-linecap="round" opacity=".9"/>
+<path d="M48 241v34m17-50v66m17-83v100m17-73v46m236-46v46m17-66v86m17-99v112m17-78v44m17-32v20" stroke="url(#wave)" stroke-width="8" stroke-linecap="round" filter="url(#glow)"/>
+<path d="M76 258c29-1 35-31 63-31s36 62 70 62 43-63 76-63 43 63 77 63 35-61 75-61" fill="none" stroke="url(#wave)" stroke-width="5" stroke-linecap="round" filter="url(#glow)"/>
 </svg>
