@@ -997,3 +997,7 @@ header{background:#0c1019a8;backdrop-filter:blur(18px);-webkit-backdrop-filter:b
  .sidebar nav{touch-action:pan-x;overscroll-behavior-x:contain}
  .player,.fullOverlay{touch-action:pan-y}
 }
+
+
+/* Keep Music genre chips horizontally scrollable without triggering section swipes */
+.musicGenreFilters{touch-action:pan-x;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;}
