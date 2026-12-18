@@ -791,3 +791,23 @@ header{background:#0c1019a8;backdrop-filter:blur(18px);-webkit-backdrop-filter:b
  footer.player>.playerCenter>.controls .playbtn{width:34px!important;height:34px!important;flex-basis:34px!important}
  footer.player>.volume{top:5px!important;right:5px!important}
 }
+
+
+/* WAVEROOM identity refresh */
+.brandmark{
+ position:relative;isolation:isolate;width:43px;height:43px;border-radius:13px;
+ background:linear-gradient(145deg,#172b3b 0%,#202347 52%,#321e4d 100%);
+ border:1px solid #6c7dba88;
+ box-shadow:0 7px 0 #111a2b,0 11px 22px #0009,inset 0 1px 0 #ffffff35,inset 0 -7px 12px #080d1b;
+ transform:translateY(-1px);
+}
+.brandmark:before{
+ content:"";position:absolute;inset:4px;border-radius:9px;
+ border:1px solid #9edfff35;box-shadow:inset 0 0 13px #8e9bff18;pointer-events:none;
+}
+.brandmark:after{
+ content:"";position:absolute;inset:-5px;border-radius:17px;
+ background:radial-gradient(circle,#8e9bff24,transparent 70%);z-index:-1;pointer-events:none;
+}
+.brandmark svg{position:relative;z-index:1;width:31px;height:31px;overflow:visible;filter:drop-shadow(0 0 5px #9eeaff66)}
+.brand b{letter-spacing:3px;font-size:15px;font-weight:900;color:#f2f2ff;text-shadow:0 0 18px #9b8cff38}
