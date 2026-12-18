@@ -873,3 +873,50 @@ header{background:#0c1019a8;backdrop-filter:blur(18px);-webkit-backdrop-filter:b
 
 /* New WAVEROOM neon W mark */
 .brandmark img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit;position:relative;z-index:1;filter:drop-shadow(0 0 7px #8bdfff66)}
+
+
+/* Mini-player height and text clipping fix — final mobile overrides */
+@media(max-width:760px){
+ footer.player,footer.player.hasDiscoveryTrack{
+  height:auto!important;min-height:108px!important;
+  grid-template-rows:50px 40px!important;
+  gap:4px!important;
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))!important;
+  box-sizing:border-box!important;
+ }
+ footer.player>.now{
+  height:50px!important;min-height:50px!important;
+  align-items:center!important;overflow:visible!important;
+ }
+ footer.player>.now .nowText{
+  min-height:46px!important;height:auto!important;
+  padding:4px 0!important;line-height:1.4!important;
+  justify-content:center!important;overflow:visible!important;
+ }
+ footer.player>.now .nowText b,
+ footer.player>.now .nowText small{
+  display:block!important;line-height:1.4!important;
+  padding:1px 0!important;min-height:0!important;
+ }
+ footer.player>.now .mini{width:40px!important;height:40px!important;flex-basis:40px!important}
+ footer.player>.playerCenter,
+ footer.player>.playerCenter>.controls,
+ footer.player>.playerCenter>.controls>div{
+  height:40px!important;min-height:40px!important;
+ }
+}
+@media(max-width:420px){
+ footer.player,footer.player.hasDiscoveryTrack{
+  min-height:104px!important;
+  grid-template-rows:48px 38px!important;
+  padding-left:7px!important;padding-right:7px!important;
+ }
+ footer.player>.now{height:48px!important;min-height:48px!important;padding-left:34px!important;padding-right:34px!important}
+ footer.player>.now .mini{width:38px!important;height:38px!important;flex-basis:38px!important}
+ footer.player>.now .nowText{min-height:44px!important;padding:4px 0!important}
+ footer.player>.now .nowText b{font-size:10px!important;line-height:1.4!important}
+ footer.player>.now .nowText small{font-size:8px!important;line-height:1.4!important}
+ footer.player>.playerCenter,
+ footer.player>.playerCenter>.controls,
+ footer.player>.playerCenter>.controls>div{height:38px!important;min-height:38px!important}
+}
