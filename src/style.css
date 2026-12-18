@@ -945,3 +945,26 @@ header{background:#0c1019a8;backdrop-filter:blur(18px);-webkit-backdrop-filter:b
 .userPlaylistTrack.active{background:#29223d;outline:1px solid #8e77d755}
 .playlistTrackNumber{width:20px;flex:0 0 20px;color:#817a98;font-size:9px;text-align:center}
 @media(max-width:600px){.userPlaylistGrid{grid-template-columns:1fr}.userPlaylistArtwork{width:68px;height:68px;flex-basis:68px}}
+
+
+/* Track search provider picker */
+.trackSearchBackdrop{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:18px;background:#050610c9;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.trackSearchDialog{position:relative;width:min(100%,390px);padding:24px;border:1px solid #62518c;border-radius:24px;background:linear-gradient(155deg,#25243a 0%,#151827 58%,#10131e 100%);box-shadow:0 24px 80px #000b,inset 0 1px #ffffff20;color:#f5f1ff;animation:trackSearchPop .2s ease-out}
+@keyframes trackSearchPop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.trackSearchClose{position:absolute;top:15px;right:15px;width:34px;height:34px;display:grid;place-items:center;border:1px solid #ffffff20;border-radius:50%;background:#ffffff0b;color:#e8e0ff}
+.trackSearchEyebrow{color:#aa91f5;font-size:9px;font-weight:900;letter-spacing:2px}
+.trackSearchDialog h3{margin:8px 40px 15px 0;font-size:22px;letter-spacing:-.5px}
+.trackSearchName{display:grid;gap:5px;margin:0 0 18px;padding:12px 14px;border:1px solid #ffffff12;border-radius:13px;background:#090c17a8;font-size:13px;font-weight:800;line-height:1.35}
+.trackSearchName small{color:#a7a5ba;font-size:11px;font-weight:500}
+.trackSearchOptions{display:grid;gap:9px}
+.trackSearchOptions>button{width:100%;min-height:60px;display:flex;align-items:center;gap:12px;padding:9px 12px;border:1px solid #ffffff18;border-radius:14px;background:linear-gradient(120deg,#ffffff0d,#ffffff05);color:#f5f1ff;text-align:left;font-size:13px;font-weight:800;transition:transform .15s,border-color .15s,background .15s}
+.trackSearchOptions>button:active{transform:scale(.98);border-color:#a88cff;background:#8e77d72a}
+.trackSearchOptions>button>span:nth-child(2){display:grid;gap:4px;flex:1}
+.trackSearchOptions>button small{color:#9e9bb2;font-size:10px;font-weight:500}
+.trackSearchBrand{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:12px;background:#ffffff12;font-size:20px;font-weight:900}
+.trackSearchBrand.yandex{background:#ffdf3540;color:#ffe45c}
+.trackSearchBrand.spotify{background:#1ed76025;color:#1ed760}
+.trackSearchBrand.soundcloud{background:#ff713325;color:#ff945f}
+.trackSearchBrand.copy{background:#a78bfa25;color:#c5b4ff}
+.trackSearchArrow{color:#aaa2c5;font-size:19px}
+@media(max-width:420px){.trackSearchDialog{padding:21px 17px;border-radius:21px}.trackSearchDialog h3{font-size:20px}}
