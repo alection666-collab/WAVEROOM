@@ -386,7 +386,7 @@ export default function App(){
  }
  async function searchText(raw:string){if(!raw.trim())return;setQuery(raw);setLoading(true);setError('');
   try{
-   const term=query.trim();
+   const term=raw.trim();
    const [byName,byTag]=await Promise.all([
     fetchStationSearch({name:term}).catch(()=>[]),
     fetchStationSearch({tag:term}).catch(()=>[])
