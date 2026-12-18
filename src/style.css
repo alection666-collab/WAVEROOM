@@ -1056,3 +1056,9 @@ header{background:#0c1019a8;backdrop-filter:blur(18px);-webkit-backdrop-filter:b
 .fullOverlay .fullDisc .discLabel{transform:scale(1);transition:transform 90ms linear;will-change:transform}
 .fullOverlay .fullDisc.playing .discLabel{transform:scale(var(--beat-scale,1));}
 @media(prefers-reduced-motion:reduce){.fullOverlay .fullDisc.playing{animation:none!important}.fullOverlay .fullDisc .discLabel{transition:none!important}}
+
+
+/* Clickable artist names in both player layouts */
+.playerArtistLink,.fullArtistLink{padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:#9c85d977;text-underline-offset:3px;}
+.playerArtistLink:hover,.fullArtistLink:hover{color:#c9b8ff;text-decoration-color:currentColor}
+.fullArtistLink{font-size:inherit;font-weight:inherit}
