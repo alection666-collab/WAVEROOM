@@ -1048,3 +1048,11 @@ header{background:#0c1019a8;backdrop-filter:blur(18px);-webkit-backdrop-filter:b
  .discoveryGrid.listView .discoveryCardActions>button:first-child{min-width:0;width:32px;padding:0;font-size:0}
  .discoveryGrid.listView .discoveryCardActions>button:first-child:after{content:"▶";font-size:12px}
 }
+
+
+/* WAVEROOM: spinning vinyl and beat-reactive artwork */
+.fullOverlay .fullDisc{animation:none}
+.fullOverlay .fullDisc.playing{animation:spin 8s linear infinite}
+.fullOverlay .fullDisc .discLabel{transform:scale(1);transition:transform 90ms linear;will-change:transform}
+.fullOverlay .fullDisc.playing .discLabel{transform:scale(var(--beat-scale,1));}
+@media(prefers-reduced-motion:reduce){.fullOverlay .fullDisc.playing{animation:none!important}.fullOverlay .fullDisc .discLabel{transition:none!important}}
