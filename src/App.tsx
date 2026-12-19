@@ -388,8 +388,9 @@ export default function App(){
    spotify:'https://open.spotify.com/search/'+encodeURIComponent(trackName),
    soundcloud:soundCloudUrl.toString()
   };
-  const tab=window.open(urls[provider],'_blank','noopener,noreferrer');
-  if(!tab)window.alert('Браузер заблокировал новую вкладку. Разреши всплывающие окна для WAVEROOM. Запрос уже подготовлен: '+trackName);
+  const tab=window.open(urls[provider],'_blank');
+  if(tab)tab.opener=null;
+  else window.alert('Браузер заблокировал новую вкладку. Разреши всплывающие окна для WAVEROOM. Запрос уже подготовлен: '+trackName);
   setTrackSearchOpen(false);
  };
  const copyTrackName=async()=>{
