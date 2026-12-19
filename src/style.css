@@ -446,6 +446,9 @@ header{background:#0c1019a8;backdrop-filter:blur(18px);-webkit-backdrop-filter:b
 .player{touch-action:pan-x}
 .playerCenter{touch-action:pan-x}
 .volume{position:relative;gap:8px;min-width:0}
+.playerExpandButton{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border:1px solid #a68ce8;border-radius:14px;background:linear-gradient(145deg,#8f78d1,#4c3b79);color:#fff;box-shadow:inset 0 1px #ffffff45,0 4px 0 #30234f,0 9px 18px #8f72ff35;cursor:pointer}
+.playerExpandButton:hover{border-color:#d0bfff;filter:brightness(1.12);transform:translateY(-2px);box-shadow:inset 0 1px #ffffff55,0 6px 0 #30234f,0 13px 22px #8f72ff55}
+.playerExpandButton:focus-visible{outline:2px solid #d5c7ff;outline-offset:3px}
 .volume .muteButton{width:44px;height:44px;flex:0 0 44px;border:1px solid #ffffff20;border-radius:14px;background:linear-gradient(145deg,#292d42,#141824);box-shadow:inset 0 1px #ffffff20,0 4px 0 #080a10,0 8px 18px #0005;color:#d4c7ff}
 .volume .muteButton:hover{border-color:#a78bfa;transform:translateY(-1px)}
 .volumePopover{position:absolute;right:0;bottom:calc(100% + 15px);z-index:30;width:min(330px,calc(100vw - 28px));display:flex;align-items:center;gap:12px;padding:15px 16px;border:1px solid #7865a8;border-radius:17px;background:linear-gradient(145deg,#302947f5,#171b29f7);backdrop-filter:blur(20px);box-shadow:inset 0 1px #ffffff20,0 6px 0 #090b13,0 18px 42px #000a}
@@ -943,7 +946,7 @@ header{background:#0c1019a8;backdrop-filter:blur(18px);-webkit-backdrop-filter:b
 .userPlaylistTrack{gap:8px}
 .userPlaylistTrack.active{background:#29223d;outline:1px solid #8e77d755}
 .playlistTrackNumber{width:20px;flex:0 0 20px;color:#817a98;font-size:9px;text-align:center}
-@media(max-width:600px){.userPlaylistGrid{grid-template-columns:1fr}.userPlaylistArtwork{width:68px;height:68px;flex-basis:68px}}
+@media(max-width:600px){.userPlaylistGrid{grid-template-columns:1fr}.userPlaylistArtwork{width:68px;height:68px;flex-basis:68px}.playerExpandButton{width:38px;height:38px;flex-basis:38px;border-radius:12px}.volume .muteButton{width:38px;height:38px;flex-basis:38px;border-radius:12px}}
 
 
 /* Track search provider picker */
