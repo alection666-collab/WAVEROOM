@@ -63,11 +63,11 @@ async function radioFetch(path:string):Promise<Response>{
  throw lastError instanceof Error?lastError:new Error('Radio Browser недоступен');
 }
 const stationSearchCache=new Map<string,{expires:number;data:Station[]}>();
-async function fetchStationSearch(params:Record<string,string>):Promise<Station[]>{
+async function fetchStationSearch(params:Record<string,string>,forceRefresh=false):Promise<Station[]>{
  const normalized={...params,limit:'120',hidebroken:params.hidebroken??'true',lastcheckok:params.lastcheckok??'true',bitrateMin:params.bitrateMin??'192',order:'clickcount',reverse:'true'};
  const cacheKey=JSON.stringify(Object.entries(normalized).sort(([a],[b])=>a.localeCompare(b)));
  const cached=stationSearchCache.get(cacheKey);
- if(cached&&cached.expires>Date.now())return cached.data;
+ if(!forceRefresh&&cached&&cached.expires>Date.now())return cached.data;
  const query=new URLSearchParams(normalized);
  const response=await radioFetch('/stations/search?'+query.toString());
  const data=await response.json();
@@ -189,19 +189,19 @@ const GENRE_TERMS:Record<string,string[]>={
  'Modern Classical':['modern classical','contemporary classical']
 };
 const normTag=(value:string)=>value.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
-async function findStationsByGenre(term:string):Promise<Station[]>{
+async function findStationsByGenre(term:string,forceRefresh=false):Promise<Station[]>{
  const aliases=(GENRE_TERMS[term]||[term.toLowerCase()]).map(normTag).filter(Boolean);
  // Exact tags prevent unrelated genres from leaking into the results.
- const requests:Promise<Station[]>[]=aliases.map(tag=>fetchStationSearch({tag,tagExact:'true',...(term==='Liquid Funk'?{bitrateMin:'0'}:{})}));
+ const requests:Promise<Station[]>[]=aliases.map(tag=>fetchStationSearch({tag,tagExact:'true',...(term==='Liquid Funk'?{bitrateMin:'0'}:{})},forceRefresh));
  const liquidNames=['Liquid DnB','Bassdrive','DnB Liquified','Innersence Radio','Radio Record — Liquid Funk','Dutch Delite Drum and Bass','Future Pressure Radio','Different Drumz DnB Radio','DNB FM','Liquid DnB Station'];
- if(term==='Liquid Funk')requests.push(...liquidNames.map(name=>fetchStationSearch({name,bitrateMin:'0'})));
+ if(term==='Liquid Funk')requests.push(...liquidNames.map(name=>fetchStationSearch({name,bitrateMin:'0'},forceRefresh)));
  if(term==='Atmospheric DnB'){
   requests.push(
-   fetchStationSearch({tagList:'atmospheric,drum and bass'}),
-   fetchStationSearch({tagList:'intelligent,drum and bass'}),
-   fetchStationSearch({tagList:'ambient,drum and bass'}),
-   fetchStationSearch({tagList:'atmospheric,dnb'}),
-   fetchStationSearch({tagList:'intelligent,dnb'})
+   fetchStationSearch({tagList:'atmospheric,drum and bass'},forceRefresh),
+   fetchStationSearch({tagList:'intelligent,drum and bass'},forceRefresh),
+   fetchStationSearch({tagList:'ambient,drum and bass'},forceRefresh),
+   fetchStationSearch({tagList:'atmospheric,dnb'},forceRefresh),
+   fetchStationSearch({tagList:'intelligent,dnb'},forceRefresh)
   );
  }
  const recordMatches=RECORD_CHANNELS.filter(station=>(RECORD_GENRES[term]||[]).some(id=>station.stationuuid==='record-'+id));
@@ -287,6 +287,7 @@ export default function App(){
  const [manualCheckTotal,setManualCheckTotal]=useState(0);
  const [manualCheckGenre,setManualCheckGenre]=useState('');
  const [manualCheckResult,setManualCheckResult]=useState<{genre:string;text:string}|null>(null);
+ const [genreRefreshResult,setGenreRefreshResult]=useState<{genre:string;text:string;failed?:boolean}|null>(null);
  const stationHealthRef=useRef(stationHealth);
  stationHealthRef.current=stationHealth;
  const stationsRef=useRef(stations);
@@ -592,20 +593,28 @@ export default function App(){
  }
  async function refreshGenreStations(){
   if(!activeGenre||refreshingGenre)return;
-  setRefreshingGenre(true);setError('');
+  const checkedGenre=activeGenre;
+  setRefreshingGenre(true);setError('');setGenreRefreshResult(null);
   try{
-   const fresh=await findStationsByGenre(activeGenre);
+   const fresh=await findStationsByGenre(checkedGenre,true);
    const ranked=fresh.sort((a,b)=>(Number((b as any).clickcount)||0)-(Number((a as any).clickcount)||0));
-   const pinned=protectedByGenre[activeGenre]||[];
-   const manuallyAssigned=Object.values(manualGenreAssignments).filter(item=>item.genre===activeGenre).map(item=>item.station);
-   const movedAway=new Set(Object.values(manualGenreAssignments).filter(item=>item.genre!==activeGenre).map(item=>item.station.stationuuid));
+   const pinned=protectedByGenre[checkedGenre]||[];
+   const manuallyAssigned=Object.values(manualGenreAssignments).filter(item=>item.genre===checkedGenre).map(item=>item.station);
+   const movedAway=new Set(Object.values(manualGenreAssignments).filter(item=>item.genre!==checkedGenre).map(item=>item.station.stationuuid));
    const pinnedIds=pinned.map(station=>station.stationuuid);
    const unpinned=ranked.filter(station=>!pinnedIds.includes(station.stationuuid)&&!movedAway.has(station.stationuuid));
    const next=uniqueStations([manuallyAssigned,pinned,unpinned]).slice(0,Math.max(20,pinned.length,manuallyAssigned.length));
+   if(!next.length){
+    setGenreRefreshResult({genre:checkedGenre,text:'Новых станций не найдено. Текущий список сохранён.'});
+    return;
+   }
+   const previousIds=new Set(stations.map(station=>station.stationuuid));
+   const added=next.filter(station=>!previousIds.has(station.stationuuid)).length;
    setStations(next);
-   if(!next.length)setError('Обновление завершено: подходящих станций не найдено.');
-  }catch{setError('Не удалось обновить поджанр. Старый список сохранён.');}
-  finally{setRefreshingGenre(false);}
+   setGenreRefreshResult({genre:checkedGenre,text:'Каталог обновлён: '+next.length+' станций; новых — '+added+'.'});
+  }catch{
+   setGenreRefreshResult({genre:checkedGenre,text:'Не удалось получить свежий список. Прежние станции сохранены.',failed:true});
+  }finally{setRefreshingGenre(false);}
  }
  function moveStationToGenre(station:Station,target:string){
   if(!target)return;
@@ -791,7 +800,7 @@ export default function App(){
  <div className={`content section-transition ${swipeDirection} ${['Обзор','Жанры','Радио','Поиск'].includes(section)?'':'noGlobalHeader'}`} key={section}>
  {section==='Music'?<MusicLibrary artistToOpen={artistToOpen} onArtistOpened={()=>setArtistToOpen('')} onPlay={playDiscovery} onAddToPlaylist={openPlaylistDialog} activeTrackId={discoveryTrack?.id||null} playing={playing} onTracksChange={setDiscoveryTracks}/>:section==='Плейлисты'?<section className="userPlaylistsPage"><div className="eyebrow">WAVEROOM · YOUR COLLECTION</div><div className="userPlaylistsHeading"><div><h1>Мои плейлисты</h1><p>Твои подборки из Music Discovery.</p></div><button onClick={()=>openPlaylistDialog(null)}><Plus size={16}/> Новый плейлист</button></div>{playlists.length?<div className="userPlaylistGrid">{playlists.map(list=>{const lastTrack=list.tracks[list.tracks.length-1];const expanded=expandedPlaylistId===list.id;return <article className={'userPlaylistCard '+(expanded?'expanded':'')} key={list.id}><button className="userPlaylistCover" onClick={()=>setExpandedPlaylistId(expanded?null:list.id)} aria-expanded={expanded}><div className="userPlaylistArtwork">{lastTrack?.artwork?<img src={lastTrack.artwork} alt=""/>:<ListMusic size={38}/>}<span>{list.tracks.length} ТРЕКОВ</span></div><div className="userPlaylistCardMeta"><b>{list.name}</b><small>{lastTrack?'Последний трек: '+lastTrack.title:'Пока пустой плейлист'}</small></div><span className="playlistExpandMark">{expanded?'−':'+'}</span></button>{expanded&&<div className="userPlaylistDetails"><div className="userPlaylistActions"><button className="playlistPlayAll" disabled={!list.tracks.length} onClick={()=>playPlaylist(list)}><Play size={15} fill="currentColor"/> Играть все</button><button className={'playlistShuffle '+(list.shuffle?'active':'')} onClick={()=>togglePlaylistShuffle(list.id)} aria-pressed={!!list.shuffle}><Shuffle size={15}/> {list.shuffle?'Случайно':'По порядку'}</button><button className="deletePlaylist" onClick={()=>setPlaylists(previous=>previous.filter(item=>item.id!==list.id))}>Удалить</button></div>{list.tracks.length?<div className="userPlaylistTracks">{list.tracks.map((track,index)=><div className={'userPlaylistTrack '+(discoveryTrack?.id===track.id?'active':'')} key={track.id}><span className="playlistTrackNumber">{String(index+1).padStart(2,'0')}</span><img src={track.artwork||''} alt=""/><div><b>{track.title}</b><small>{track.artist}</small></div><button title="Слушать с этого трека и продолжить плейлист" onClick={()=>playPlaylist(list,track)}><Play size={16}/></button><button title="Удалить из плейлиста" onClick={()=>setPlaylists(previous=>previous.map(item=>item.id===list.id?{...item,tracks:item.tracks.filter(t=>t.id!==track.id)}:item))}><X size={15}/></button></div>)}</div>:<p className="userPlaylistEmpty">Добавляй треки из раздела «Music».</p>}</div>}</article>;})}</div>:<div className="userPlaylistEmpty large">Плейлистов пока нет. Создай первый и добавляй в него треки из Music Discovery.</div>}</section>:section==='Настройки'?<><div className="eyebrow">WAVEROOM · PREFERENCES</div><h1>Настройки</h1><p className="lead">Управление приложением и установкой на устройство.</p><section className="settingsCard"><div><b>Установить WAVEROOM</b><p>Добавь радиоплеер на главный экран устройства или в меню приложений.</p></div><button className="installAppButton" onClick={()=>void installApp()}><Download size={15}/><span>{installPrompt?'Установить':'Инструкция'}</span></button></section><section className="settingsCard"><div><b>Скрытые станции</b><p>{hiddenStations.length?`Скрыто станций: ${hiddenStations.length}. Их можно вернуть в каталог в любой момент.`:'Скрытых станций пока нет.'}</p>{hiddenStations.map(station=><div className="hiddenStationRow" key={station.stationuuid}><span>{station.name}</span><button onClick={()=>restoreStation(station)}><Undo2 size={14}/> Вернуть</button></div>)}</div></section><section className="settingsCard"><div><b>Качество потоков</b><p>В каталоге отображаются станции с указанным битрейтом от 192 kbps. Фактическое качество зависит от вещателя.</p></div></section><details className="catalogTools"><summary>Диагностика каталога</summary><div className="catalogToolsBody"><p>Проверка доступности 63 поджанров по тегам Radio Browser.</p><button disabled={auditRunning} onClick={()=>void runGenreAudit()}>{auditRunning?('Проверяем '+auditProgress+'/63…'):'Проверить каталог'}</button>{genreAudit.length>0&&<section className="genreAuditResults"><div className="auditSummary"><b>Результаты проверки</b><button className="auditClose" onClick={()=>setGenreAudit([])} aria-label="Скрыть результаты"><X size={16}/></button><span>{genreAudit.filter(x=>x.status==='found').length} есть · {genreAudit.filter(x=>x.status==='empty').length} нет · {genreAudit.filter(x=>x.status==='error').length} ошибок</span></div><div className="auditGrid">{genreAudit.map(row=><div className="auditRow" key={row.name}><span>{row.name}</span><b className={row.status}>{row.status==='found'?(row.count+' станций'):row.status==='empty'?'Нет станций':'API недоступен'}</b></div>)}</div></section>}</div></details></>:(section==='Жанры'||section==='Обзор')?<><div className="genres">{genres.map((g,i)=><button className={'genre g'+(i%6)} key={g.name} onClick={()=>{if(g.tag==='russian-stations'){void loadRussianStations();return;}setSelectedGenre(g);}}><small>{String(i+1).padStart(2,'0')}</small><AudioLines/><div><b>{g.name}</b><span>{g.sub}</span></div><i>↗</i></button>)}</div>{selectedGenre&&<div className="genreModalBackdrop" onClick={()=>setSelectedGenre(null)}><section className="subgenres genreModal" role="dialog" aria-modal="true" aria-labelledby="genre-modal-title" onClick={e=>e.stopPropagation()}><button className="closeSub" aria-label="Закрыть" onClick={()=>setSelectedGenre(null)}><X size={18}/></button><div className="eyebrow">GENRE GUIDE · SUBGENRES</div><h2 id="genre-modal-title">{selectedGenre.name}</h2><p>{selectedGenre.sub}. Выбери поджанр для поиска радиостанций.</p><div className="taglist"><button className="subgenreCard mainGenreTag" onClick={()=>{const g=selectedGenre;setSelectedGenre(null);void loadGenreStations(g.name);}}>Все станции жанра ↗</button>{selectedGenre.detail.map((t,i)=><button className="subgenreCard" key={t} onClick={()=>{setQuery(t);setSelectedGenre(null);void loadGenreStations(t);}}><small>{String(i+1).padStart(2,'0')} · SUBGENRE</small><AudioLines/><b>{t}</b><i>↗</i></button>)}</div></section></div>}</>
  :<><div className="sectiontitle"><div><div className="eyebrow">● LISTEN NOW</div><h2>{section==='Избранное'?'Твоё избранное':section==='История'?'Недавно слушали':section==='Поиск'?'Результаты поиска':'Популярные станции'}</h2></div><button onClick={()=>{setSection('Радио');void loadPopular();}}>Все станции ↗</button></div>
- {activeGenre&&section==='Радио'&&<div className="genreRefreshBar"><div><b>{activeGenre}</b><small>{filteredStations.length} станций в списке · {(protectedByGenre[activeGenre]||[]).length} закреплено</small>{manualStationCheck&&manualCheckGenre===activeGenre&&<small className="genreCheckProgress">Проверено {manualCheckProgress} из {manualCheckTotal} · осталось {Math.max(0,manualCheckTotal-manualCheckProgress)}</small>}{manualCheckResult?.genre===activeGenre&&<small className="genreCheckResult">{manualCheckResult.text}</small>}</div><div className="genreRefreshActions"><button className="genreCheckButton" onClick={()=>void checkGenreBroadcasts()} disabled={stationChecksActive||manualStationCheck||refreshingGenre||loading||!filteredStations.length}>{manualStationCheck&&manualCheckGenre===activeGenre?<><LoaderCircle size={15} className="spin"/>Проверяем {manualCheckProgress}/{manualCheckTotal}</>:stationChecksActive?<><LoaderCircle size={15} className="spin"/>Идёт проверка…</>:<><Activity size={15}/>Проверить эфиры</>}</button><button onClick={()=>void refreshGenreStations()} disabled={refreshingGenre||loading||manualStationCheck}><LoaderCircle size={15} className={refreshingGenre?'spin':''}/>{refreshingGenre?'Обновляем…':'Обновить станции'}</button></div></div>}{['Радио','Поиск','Обзор'].includes(section)&&<div className="filters"><div><SlidersHorizontal size={15}/><span>ФИЛЬТРЫ</span></div><label><Signal size={14}/><select value={minBitrate} onChange={e=>setMinBitrate(Number(e.target.value))}><option value={0}>Любой битрейт</option><option value={192}>От 192 kbps</option><option value={320}>От 320 kbps</option></select></label><small>{visible.length} станций{stationChecksActive?' · проверка потоков…':''}</small></div>}
+ {activeGenre&&section==='Радио'&&<div className="genreRefreshBar"><div><b>{activeGenre}</b><small>{filteredStations.length} станций в списке · {(protectedByGenre[activeGenre]||[]).length} закреплено</small>{manualStationCheck&&manualCheckGenre===activeGenre&&<small className="genreCheckProgress">Проверено {manualCheckProgress} из {manualCheckTotal} · осталось {Math.max(0,manualCheckTotal-manualCheckProgress)}</small>}{manualCheckResult?.genre===activeGenre&&<small className="genreCheckResult">{manualCheckResult.text}</small>}{genreRefreshResult?.genre===activeGenre&&<small className={'genreRefreshResult'+(genreRefreshResult.failed?' failed':'')}>{genreRefreshResult.text}</small>}</div><div className="genreRefreshActions"><button className="genreCheckButton" onClick={()=>void checkGenreBroadcasts()} disabled={stationChecksActive||manualStationCheck||refreshingGenre||loading||!filteredStations.length}>{manualStationCheck&&manualCheckGenre===activeGenre?<><LoaderCircle size={15} className="spin"/>Проверяем {manualCheckProgress}/{manualCheckTotal}</>:stationChecksActive?<><LoaderCircle size={15} className="spin"/>Идёт проверка…</>:<><Activity size={15}/>Проверить эфиры</>}</button><button title="Принудительно загрузить свежий список станций" onClick={()=>void refreshGenreStations()} disabled={refreshingGenre||loading||manualStationCheck||stationChecksActive}><LoaderCircle size={15} className={refreshingGenre?'spin':''}/>{refreshingGenre?'Загружаем…':'Обновить каталог'}</button></div></div>}{['Радио','Поиск','Обзор'].includes(section)&&<div className="filters"><div><SlidersHorizontal size={15}/><span>ФИЛЬТРЫ</span></div><label><Signal size={14}/><select value={minBitrate} onChange={e=>setMinBitrate(Number(e.target.value))}><option value={0}>Любой битрейт</option><option value={192}>От 192 kbps</option><option value={320}>От 320 kbps</option></select></label><small>{visible.length} станций{stationChecksActive?' · проверка потоков…':''}</small></div>}
  {error&&<div className="error">{error}</div>}{loading?<div className="loading"><LoaderCircle className="spin"/> Загружаем эфиры...</div>:visible.length?<div className="stations">{visible.map(stationCard)}</div>:<div className="noResults"><AudioLines/><b>{section==='Избранное'?'Пока нет избранных станций':section==='История'?'История пока пуста':'Станции не найдены'}</b><p>Выбери станцию в каталоге или измени фильтры.</p></div>}
  </>}
  </div></main>
