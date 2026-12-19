@@ -1378,3 +1378,19 @@ header{background:#0c1019a8;backdrop-filter:blur(18px);-webkit-backdrop-filter:b
  .nowText .mobileMiniTrackSeek::-webkit-slider-thumb{width:11px;height:11px;margin-top:-4px}
  .nowText .mobileMiniTrackSeek::-moz-range-thumb{width:9px;height:9px}
 }
+
+/* Manual broadcast health check controls inside genre and subgenre pages */
+.genreRefreshActions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-shrink:0}
+.genreRefreshActions>button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:10px 14px;border:1px solid #9a7aff88;border-radius:10px;background:linear-gradient(135deg,#7956e8,#5339b7);color:white;font-weight:750;white-space:nowrap;box-shadow:0 5px 0 #352477,0 8px 18px #0003;transition:transform .18s,filter .18s}
+.genreRefreshActions>.genreCheckButton{border-color:#5c9bba88;background:linear-gradient(135deg,#287d91,#3452a4);box-shadow:0 5px 0 #1b385f,0 8px 18px #0003}
+.genreRefreshActions>button:hover:not(:disabled){filter:brightness(1.13);transform:translateY(-2px)}
+.genreRefreshActions>button:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px 0 #352477}
+.genreRefreshActions>button:disabled{opacity:.62;cursor:wait}
+.genreCheckProgress{color:#c7b9ff!important;font-weight:750}
+.genreCheckResult{display:block;max-width:560px;color:#a8e8d0!important;line-height:1.45}
+@media(max-width:760px){
+ .genreRefreshBar{align-items:stretch;flex-direction:column;gap:12px;padding:13px}
+ .genreRefreshActions{display:grid;grid-template-columns:1fr;gap:8px;width:100%}
+ .genreRefreshActions>button{width:100%;min-height:42px;white-space:normal}
+ .genreCheckResult{max-width:none}
+}
