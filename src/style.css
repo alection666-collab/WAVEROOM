@@ -1388,6 +1388,8 @@ header{background:#0c1019a8;backdrop-filter:blur(18px);-webkit-backdrop-filter:b
 .genreRefreshActions>button:disabled{opacity:.62;cursor:wait}
 .genreCheckProgress{color:#c7b9ff!important;font-weight:750}
 .genreCheckResult{display:block;max-width:560px;color:#a8e8d0!important;line-height:1.45}
+.genreRefreshResult{display:block;max-width:560px;color:#a8e8d0!important;line-height:1.45}
+.genreRefreshResult.failed{color:#ffb5b5!important}
 @media(max-width:760px){
  .genreRefreshBar{align-items:stretch;flex-direction:column;gap:12px;padding:13px}
  .genreRefreshActions{display:grid;grid-template-columns:1fr;gap:8px;width:100%}
