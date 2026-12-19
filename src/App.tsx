@@ -618,11 +618,11 @@ export default function App(){
    if(requestId===playRequest.current){setPlaying(false);const mediaError=element.error;setError('Не удалось запустить трек'+(mediaError?' (код '+mediaError.code+')':'')+'. Проверь доступность источника и попробуй другой трек.');}
   }
  }
- async function recordStationHealth(station:Station,working:boolean){
+ function recordStationHealth(station:Station,working:boolean){
   const checkedAt=Date.now();
   setStationHealth(previous=>({...previous,[station.stationuuid]:{failures:working?0:(previous[station.stationuuid]?.failures||0)+1,checkedAt}}));
  }
- function play(s:Station){
+ async function play(s:Station){
   const element=audio.current;
   if(!element)return;
   setDiscoveryTrack(null);setCurrent(s);setPlaying(false);setError('Подключаемся к '+s.name+'…');
