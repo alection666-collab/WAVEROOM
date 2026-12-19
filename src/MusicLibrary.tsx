@@ -28,7 +28,10 @@ export default function MusicLibrary({artistToOpen='',onArtistOpened,onPlay,onAd
  const [tracks,setTracks]=useState<DiscoveryTrack[]>(readCache),[genre,setGenre]=useState(()=>{const saved=localStorage.getItem('wr-discovery-genre')||'Все жанры';return GENRES.includes(saved)?saved:'Все жанры'}),[query,setQuery]=useState(''),[loading,setLoading]=useState(false),[loadingMore,setLoadingMore]=useState(false),[error,setError]=useState(''),[favorites,setFavorites]=useState<string[]>(readFav),[mode,setMode]=useState<'top50'|'popular'|'recent'>('popular'),[viewMode,setViewMode]=useState<'grid'|'list'>(()=>localStorage.getItem('wr-music-view')==='list'?'list':'grid'),[offset,setOffset]=useState(0),[hasMore,setHasMore]=useState(true);
  const [searchType,setSearchType]=useState<'track'|'artist'>('track'),[artists,setArtists]=useState<AudiusUser[]>([]),[selectedArtist,setSelectedArtist]=useState<AudiusUser|null>(null),[albums,setAlbums]=useState<AudiusAlbum[]>([]),[selectedAlbum,setSelectedAlbum]=useState<AudiusAlbum|null>(null),[artistTracks,setArtistTracks]=useState<DiscoveryTrack[]>([]);
  const controller=useRef<AbortController|null>(null),request=useRef(0);
- useEffect(()=>{onTracksChange?.(tracks)},[tracks,onTracksChange]);
+ useEffect(()=>{
+  const activeQueue=selectedArtist?(selectedAlbum?tracks:artistTracks):tracks;
+  onTracksChange?.(activeQueue);
+ },[tracks,artistTracks,selectedArtist,selectedAlbum,onTracksChange]);
  const load=useCallback(async(term:string,g:string,sort:'top50'|'popular'|'recent',start=0,append=false)=>{
   if(start===0)controller.current?.abort();const abort=start===0?new AbortController():controller.current||new AbortController();if(start===0)controller.current=abort;
   const id=++request.current,key=cacheKey(term,g,sort),cached=start===0?readGenreCache(key):null;
