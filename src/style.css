@@ -1065,3 +1065,46 @@ header{background:#0c1019a8;backdrop-filter:blur(18px);-webkit-backdrop-filter:b
 .playerArtistLink,.fullArtistLink{padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:#9c85d977;text-underline-offset:3px;}
 .playerArtistLink:hover,.fullArtistLink:hover{color:#c9b8ff;text-decoration-color:currentColor}
 .fullArtistLink{font-size:inherit;font-weight:inherit}
+
+/* Keep the vinyl perfectly circular in the desktop fullscreen player. */
+.fullOverlay .fullDisc{
+ width:min(24vmin,260px)!important;
+ height:min(24vmin,260px)!important;
+ min-width:min(24vmin,260px)!important;
+ min-height:min(24vmin,260px)!important;
+ max-width:min(24vmin,260px)!important;
+ max-height:min(24vmin,260px)!important;
+ aspect-ratio:1/1!important;
+ flex:0 0 min(24vmin,260px)!important;
+ align-self:center!important;
+ box-sizing:border-box!important;
+ border-radius:50%!important;
+}
+.fullOverlay .fullDisc:after{
+ width:calc(100% + 22px)!important;
+ height:calc(100% + 22px)!important;
+ aspect-ratio:1/1!important;
+}
+.fullOverlay .fullDisc .discLabel{
+ width:56%!important;
+ height:56%!important;
+ min-width:0!important;
+ min-height:0!important;
+ max-width:none!important;
+ max-height:none!important;
+ aspect-ratio:1/1!important;
+ border-radius:50%!important;
+ flex:none!important;
+}
+@media (orientation:landscape) and (max-height:700px){
+ .fullOverlay .fullDisc{
+  width:min(30vh,190px)!important;
+  height:min(30vh,190px)!important;
+  min-width:min(30vh,190px)!important;
+  min-height:min(30vh,190px)!important;
+  max-width:min(30vh,190px)!important;
+  max-height:min(30vh,190px)!important;
+  flex:0 0 min(30vh,190px)!important;
+ }
+ .fullOverlay .fullDisc:after{width:calc(100% + 18px)!important;height:calc(100% + 18px)!important}
+}
