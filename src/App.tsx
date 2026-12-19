@@ -500,10 +500,10 @@ export default function App(){
    }
    if(requestId!==playRequest.current)return;
    if(!streamUrl)throw new Error('Поток не предоставлен');
-   element.pause();element.loop=repeatTrack;element.crossOrigin='anonymous';const eqReady=await enableTrackAudioProcessing(element);if(!eqReady)element.removeAttribute('crossorigin');element.src=streamUrl;element.load();
+   element.pause();element.loop=repeatTrack;element.removeAttribute('crossorigin');element.src=streamUrl;element.load();
    await element.play();if(requestId===playRequest.current){setPlaying(true);setError('');}
   }catch{
-   if(requestId===playRequest.current){setPlaying(false);setError('Не удалось запустить этот трек: источник не предоставил рабочий поток. Попробуй другой трек.');}
+   if(requestId===playRequest.current){setPlaying(false);const mediaError=element.error;setError('Не удалось запустить трек'+(mediaError?' (код '+mediaError.code+')':'')+'. Проверь доступность источника и попробуй другой трек.');}
   }
  }
  async function play(s:Station){
