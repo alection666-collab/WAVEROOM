@@ -28,13 +28,38 @@ bool AudioEngine::initialize(std::string& error) {
     }
     contextInitialized_ = true;
 
+    // Select the actual Windows default render endpoint explicitly. If Windows
+    // has no endpoint flagged as default, use the first enumerated playback device.
+    ma_device_info* playbackInfos = nullptr;
+    ma_uint32 playbackCount = 0;
+    ma_device_id selectedPlaybackDeviceId{};
+    const ma_device_id* selectedPlaybackDeviceIdPtr = nullptr;
+    const ma_result enumerationResult =
+        ma_context_get_devices(&context_, &playbackInfos, &playbackCount, nullptr, nullptr);
+
+    if (enumerationResult == MA_SUCCESS && playbackCount > 0) {
+        ma_uint32 selectedIndex = 0;
+        for (ma_uint32 i = 0; i < playbackCount; ++i) {
+            if (playbackInfos[i].isDefault == MA_TRUE) {
+                selectedIndex = i;
+                break;
+            }
+        }
+        selectedPlaybackDeviceId = playbackInfos[selectedIndex].id;
+        selectedPlaybackDeviceIdPtr = &selectedPlaybackDeviceId;
+    }
+
     ma_engine_config config = ma_engine_config_init();
     config.pContext = &context_;
-    config.sampleRate = 48000;
+    config.pPlaybackDeviceID = const_cast<ma_device_id*>(selectedPlaybackDeviceIdPtr);
+    // Let WASAPI use the endpoint's native sample rate. Miniaudio will handle
+    // source-rate conversion, avoiding a forced device format.
+    config.sampleRate = 0;
+    config.channels = 0;
 
     const ma_result engineResult = ma_engine_init(&config, &engine_);
     if (engineResult != MA_SUCCESS) {
-        error = std::string("WAVECORE engine initialization failed: ") +
+        error = std::string("WAVECORE playback device initialization failed: ") +
                 ma_result_description(engineResult);
         ma_context_uninit(&context_);
         contextInitialized_ = false;
@@ -42,6 +67,51 @@ bool AudioEngine::initialize(std::string& error) {
     }
 
     engineInitialized_ = true;
+
+    ma_device* playbackDevice = ma_engine_get_device(&engine_);
+    if (playbackDevice == nullptr) {
+        error = "WAVECORE initialized without a Windows playback device.";
+        ma_engine_uninit(&engine_);
+        engineInitialized_ = false;
+        ma_context_uninit(&context_);
+        contextInitialized_ = false;
+        return false;
+    }
+
+    // ma_engine normally auto-starts. Explicitly start it if the device reports
+    // another state, then refuse to report READY unless playback is really active.
+    if (ma_device_get_state(playbackDevice) != ma_device_state_started) {
+        const ma_result startResult = ma_engine_start(&engine_);
+        if (startResult != MA_SUCCESS) {
+            error = std::string("WAVECORE could not start the playback device: ") +
+                    ma_result_description(startResult);
+            ma_engine_uninit(&engine_);
+            engineInitialized_ = false;
+            ma_context_uninit(&context_);
+            contextInitialized_ = false;
+            return false;
+        }
+    }
+
+    if (ma_device_get_state(playbackDevice) != ma_device_state_started) {
+        error = "WAVECORE playback device did not enter the started state.";
+        ma_engine_uninit(&engine_);
+        engineInitialized_ = false;
+        ma_context_uninit(&context_);
+        contextInitialized_ = false;
+        return false;
+    }
+
+    char deviceName[256]{};
+    if (ma_device_get_name(playbackDevice, ma_device_type_playback,
+                           deviceName, sizeof(deviceName), nullptr) == MA_SUCCESS) {
+        playbackDeviceName_ = deviceName;
+    } else {
+        playbackDeviceName_ = "Windows default playback device";
+    }
+    playbackSampleRate_ = playbackDevice->sampleRate;
+    playbackChannels_ = playbackDevice->playback.channels;
+
     error.clear();
     return true;
 }
@@ -65,10 +135,26 @@ void AudioEngine::shutdown() noexcept {
         ma_context_uninit(&context_);
         contextInitialized_ = false;
     }
+
+    playbackDeviceName_.clear();
+    playbackSampleRate_ = 0;
+    playbackChannels_ = 0;
 }
 
 bool AudioEngine::isInitialized() const noexcept {
     return engineInitialized_;
+}
+
+const std::string& AudioEngine::playbackDeviceName() const noexcept {
+    return playbackDeviceName_;
+}
+
+unsigned int AudioEngine::playbackSampleRate() const noexcept {
+    return playbackSampleRate_;
+}
+
+unsigned int AudioEngine::playbackChannels() const noexcept {
+    return playbackChannels_;
 }
 
 bool AudioEngine::loadCue(const std::string& id,
