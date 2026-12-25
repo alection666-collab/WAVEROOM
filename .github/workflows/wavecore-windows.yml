@@ -1,0 +1,41 @@
+name: WAVECORE Windows native build
+
+on:
+  push:
+    branches:
+      - feature/wavecore-native-foundation
+    paths:
+      - "native/wavecore/**"
+      - ".github/workflows/wavecore-windows.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "native/wavecore/**"
+      - ".github/workflows/wavecore-windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wavecore-windows
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          cmake --version
+          cl
+
+      - name: Configure x64
+        run: cmake -S native/wavecore -B build/wavecore -A x64
+
+      - name: Build Release
+        run: cmake --build build/wavecore --config Release --parallel
