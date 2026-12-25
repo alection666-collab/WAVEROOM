@@ -21,7 +21,7 @@ export interface WaveCoreBridge {
   setCueLooping(id: string, looping: boolean): Promise<void>;
   setMasterGain(gain: number): Promise<void>;
   getCueStatus(id: string): Promise<WaveCoreCueStatus>;
-  stopAll(cueIds: string[]): Promise<void>;
+  stopAll(): Promise<void>;
 }
 declare global { interface Window { wavecore?: WaveCoreBridge; } }
 export function getWaveCoreBridge(): WaveCoreBridge | null {
