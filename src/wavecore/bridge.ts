@@ -3,6 +3,11 @@
  * The browser/PWA build intentionally has no native process bridge.
  */
 export interface WaveCorePickedFile { filePath: string; name: string; size: number; }
+export interface WaveCoreFolderScan {
+  folderPath: string;
+  files: WaveCorePickedFile[];
+  truncated: boolean;
+}
 export interface WaveCoreStatus {
   ready: boolean;
   backend: 'WASAPI' | 'ASIO' | 'unknown';
@@ -17,6 +22,9 @@ export interface WaveCoreCueStatus {
 export interface WaveCoreBridge {
   getStatus(): Promise<WaveCoreStatus>;
   pickAudioFiles(): Promise<WaveCorePickedFile[]>;
+  getLocalLibraryFolder(): Promise<string>;
+  pickLocalLibraryFolder(): Promise<WaveCoreFolderScan | null>;
+  scanLocalLibraryFolder(folderPath: string): Promise<WaveCoreFolderScan>;
   loadCue(id: string, filePath: string, streamFromDisk?: boolean): Promise<void>;
   unloadCue(id: string): Promise<void>;
   playCue(id: string): Promise<void>;
