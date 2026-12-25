@@ -14,5 +14,5 @@ contextBridge.exposeInMainWorld('wavecore', Object.freeze({
   setCueLooping: (id, looping) => invoke('wavecore:setCueLooping', id, looping),
   setMasterGain: gain => invoke('wavecore:setMasterGain', gain),
   getCueStatus: id => invoke('wavecore:getCueStatus', id),
-  stopAll: cueIds => invoke('wavecore:stopAll', cueIds)
+  stopAll: () => invoke('wavecore:stopAll')
 }));
