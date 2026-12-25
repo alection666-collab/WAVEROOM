@@ -32,7 +32,6 @@ jobs:
       - name: Show toolchain
         run: |
           cmake --version
-          cl
 
       - name: Configure x64
         run: cmake -S native/wavecore -B build/wavecore -A x64
