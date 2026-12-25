@@ -746,6 +746,7 @@ export default function App(){
   void radioFetch('/url/'+encodeURIComponent(s.stationuuid)).catch(()=>undefined);
   const sources=[s.url_resolved,...(s.fallbackUrls||[])].filter(Boolean);
   for(let index=0;index<sources.length;index++){
+   if(requestId!==playRequest.current)return;
    try{
     element.pause();
     element.removeAttribute('crossorigin');
@@ -761,12 +762,15 @@ export default function App(){
      element.addEventListener('error',onError,{once:true});
      if(!element.paused&&!element.ended&&element.readyState>=HTMLMediaElement.HAVE_FUTURE_DATA){cleanup();resolve();}
     });
+    if(requestId!==playRequest.current)return;
     setPlaying(true);recordStationHealth(s,true);setError('');return;
    }catch{
+    if(requestId!==playRequest.current)return;
     element.pause();
     if(index<sources.length-1)setError('Основной поток недоступен. Пробуем резервный сервер Radio Record…');
    }
   }
+  if(requestId!==playRequest.current)return;
   setPlaying(false);
   recordStationHealth(s,false);
   setError('Не удалось запустить поток. Сервер станции может быть недоступен или заблокирован сетью.');
