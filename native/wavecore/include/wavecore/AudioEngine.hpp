@@ -44,6 +44,9 @@ public:
                      float& durationSeconds, std::string& error) const;
 
     static const char* backendName() noexcept;
+    const std::string& playbackDeviceName() const noexcept;
+    unsigned int playbackSampleRate() const noexcept;
+    unsigned int playbackChannels() const noexcept;
 
 private:
     struct Cue {
@@ -57,6 +60,9 @@ private:
     ma_engine engine_{};
     bool contextInitialized_ = false;
     bool engineInitialized_ = false;
+    std::string playbackDeviceName_;
+    unsigned int playbackSampleRate_ = 0;
+    unsigned int playbackChannels_ = 0;
     std::unordered_map<std::string, std::unique_ptr<Cue>> cues_;
 };
 
