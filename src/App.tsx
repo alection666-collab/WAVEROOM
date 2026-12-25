@@ -5,7 +5,7 @@ import ShowWorkspace from './ShowWorkspace';
 import VoiceSearchButton from './VoiceSearchButton';
 import { Activity, AudioLines, Heart, History, Home, ListMusic, Radio, Search, Settings2, SkipBack, SkipForward, Play, Pause, Volume2, VolumeX, Waves, Signal, LoaderCircle, Maximize2, X, Plus, SlidersHorizontal, ListPlus, Repeat2, Music2, Download, FolderInput, EyeOff, Undo2, Shuffle, Clapperboard } from 'lucide-react';
 
-const WAVEROOM_ICON = typeof window !== 'undefined' && window.location.protocol === 'file:' ? './icon.svg' : WAVEROOM_ICON;
+const WAVEROOM_ICON = typeof window !== 'undefined' && window.location.protocol === 'file:' ? './icon.svg' : '/WAVEROOM/icon.svg';
 
 type Station={stationuuid:string;name:string;country:string;countrycode?:string;tags:string;url_resolved:string;fallbackUrls?:string[];favicon:string;bitrate:number;codec:string;lastcheckok?:number|boolean;lastchecktime_iso8601?:string;hls?:number;clickcount?:number};
 type StationHealth={failures:number;checkedAt:number};
