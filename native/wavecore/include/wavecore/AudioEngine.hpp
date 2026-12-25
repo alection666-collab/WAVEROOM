@@ -27,7 +27,9 @@ public:
                  std::string& error);
     bool unloadCue(const std::string& id, std::string& error);
     bool playCue(const std::string& id, std::string& error);
+    bool pauseCue(const std::string& id, std::string& error);
     bool stopCue(const std::string& id, std::string& error);
+    bool seekCue(const std::string& id, float positionSeconds, std::string& error);
     bool setCueGain(const std::string& id, float gain, std::string& error);
     bool fadeCue(const std::string& id, float from, float to,
                  unsigned int durationMs, bool startIfStopped,
@@ -37,6 +39,8 @@ public:
 
     bool cueIsPlaying(const std::string& id, bool& playing, std::string& error) const;
     bool cueGain(const std::string& id, float& gain, std::string& error) const;
+    bool cuePosition(const std::string& id, float& positionSeconds,
+                     float& durationSeconds, std::string& error) const;
 
     static const char* backendName() noexcept;
 
