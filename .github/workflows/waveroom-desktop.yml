@@ -32,7 +32,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
 
       - name: Configure WAVECORE x64
         run: cmake -S native/wavecore -B build/wavecore -A x64
