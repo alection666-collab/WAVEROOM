@@ -29,6 +29,7 @@ public:
     bool playCue(const std::string& id, std::string& error);
     bool pauseCue(const std::string& id, std::string& error);
     bool stopCue(const std::string& id, std::string& error);
+    bool stopAll(std::string& error);
     bool seekCue(const std::string& id, float positionSeconds, std::string& error);
     bool setCueGain(const std::string& id, float gain, std::string& error);
     bool fadeCue(const std::string& id, float from, float to,
