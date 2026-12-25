@@ -89,7 +89,7 @@ int main() {
             continue;
         }
 
-        if (command == "PLAY" || command == "STOP" || command == "UNLOAD") {
+        if (command == "PLAY" || command == "PAUSE" || command == "STOP" || command == "UNLOAD") {
             std::string id;
             input >> id;
             if (!input || id.empty()) {
@@ -99,11 +99,13 @@ int main() {
 
             bool ok = false;
             if (command == "PLAY") ok = engine.playCue(id, error);
+            else if (command == "PAUSE") ok = engine.pauseCue(id, error);
             else if (command == "STOP") ok = engine.stopCue(id, error);
             else ok = engine.unloadCue(id, error);
 
             if (ok) {
                 emitOk(command == "PLAY" ? "cue_playing" :
+                       command == "PAUSE" ? "cue_paused" :
                        command == "STOP" ? "cue_stopped" : "cue_unloaded", id);
             } else {
                 emitError(error, id);
@@ -149,6 +151,19 @@ int main() {
             continue;
         }
 
+        if (command == "SEEK") {
+            std::string id;
+            float position = 0.0f;
+            input >> id >> position;
+            if (!input || id.empty()) {
+                emitError("Expected: SEEK <id> <seconds>");
+                continue;
+            }
+            if (engine.seekCue(id, position, error)) emitOk("cue_seeked", id);
+            else emitError(error, id);
+            continue;
+        }
+
         if (command == "LOOP") {
             std::string id;
             int enabled = 0;
@@ -167,17 +182,23 @@ int main() {
             input >> id;
             bool playing = false;
             float gain = 1.0f;
+            float position = 0.0f;
+            float duration = 0.0f;
             if (!input || id.empty()) {
                 emitError("Expected: STATUS <id>");
                 continue;
             }
-            if (!engine.cueIsPlaying(id, playing, error) || !engine.cueGain(id, gain, error)) {
+            if (!engine.cueIsPlaying(id, playing, error) ||
+                !engine.cueGain(id, gain, error) ||
+                !engine.cuePosition(id, position, duration, error)) {
                 emitError(error, id);
                 continue;
             }
             std::cout << "{\"ok\":true,\"event\":\"cue_status\",\"id\":\""
                       << jsonEscape(id) << "\",\"playing\":"
-                      << (playing ? "true" : "false") << ",\"gain\":" << gain << "}"
+                      << (playing ? "true" : "false") << ",\"gain\":" << gain
+                      << ",\"positionSeconds\":" << position
+                      << ",\"durationSeconds\":" << duration << "}"
                       << std::endl;
             continue;
         }
