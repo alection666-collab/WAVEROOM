@@ -168,7 +168,7 @@ export default function ShowWorkspace() {
     if (!bridge || !cues.length) return;
     setBusy(true);
     try {
-      await bridge.stopAll(cues.map(cue => cue.id));
+      await bridge.stopAll();
       setMessage('PANIC STOP · все Cue остановлены.');
     } catch (error) {
       setMessage('Ошибка Panic Stop: ' + (error instanceof Error ? error.message : 'неизвестная ошибка'));
