@@ -238,15 +238,16 @@ export default function LocalMusicPlayer() {
     setMessage('');
     try {
       const files: WaveCorePickedFile[] = await bridge.pickAudioFiles();
+      const known = new Set(tracks.map(track => track.filePath).filter(Boolean));
+      const additions = files
+        .filter(file => !known.has(file.filePath))
+        .map(file => ({ id: createId(), name: file.name, size: file.size, filePath: file.filePath }));
       setTracks(previous => {
-        const known = new Set(previous.map(track => track.filePath).filter(Boolean));
-        const additions = files
-          .filter(file => !known.has(file.filePath))
-          .map(file => ({ id: createId(), name: file.name, size: file.size, filePath: file.filePath }));
-        if (additions.length) setMessage('Добавлено файлов: ' + additions.length);
-        else if (files.length) setMessage('Выбранные файлы уже есть в библиотеке.');
-        return [...previous, ...additions];
+        const latestPaths = new Set(previous.map(track => track.filePath).filter(Boolean));
+        return [...previous, ...additions.filter(file => !latestPaths.has(file.filePath))];
       });
+      if (additions.length) setMessage('Добавлено файлов: ' + additions.length);
+      else if (files.length) setMessage('Выбранные файлы уже есть в библиотеке.');
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Не удалось добавить файлы.');
     } finally { setBusy(false); }
