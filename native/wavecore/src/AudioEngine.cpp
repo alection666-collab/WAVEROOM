@@ -189,6 +189,30 @@ bool AudioEngine::stopCue(const std::string& id, std::string& error) {
     return true;
 }
 
+bool AudioEngine::stopAll(std::string& error) {
+    bool success = true;
+    std::string firstError;
+
+    for (auto& entry : cues_) {
+        if (!entry.second || !entry.second->initialized) continue;
+        const ma_result stopResult = ma_sound_stop(&entry.second->sound);
+        const ma_result seekResult = ma_sound_seek_to_pcm_frame(&entry.second->sound, 0);
+        if ((stopResult != MA_SUCCESS || seekResult != MA_SUCCESS) && success) {
+            const ma_result result = stopResult != MA_SUCCESS ? stopResult : seekResult;
+            firstError = std::string("Could not stop cue ") + entry.first + ": " +
+                         ma_result_description(result);
+            success = false;
+        }
+    }
+
+    if (!success) {
+        error = firstError;
+        return false;
+    }
+    error.clear();
+    return true;
+}
+
 bool AudioEngine::seekCue(const std::string& id, float positionSeconds, std::string& error) {
     Cue* cue = findCue(id, error);
     if (!cue) return false;
