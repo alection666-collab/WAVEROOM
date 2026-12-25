@@ -1,47 +1,31 @@
 /**
- * Typed contract between the WAVEROOM React UI and the future desktop preload.
- * Browser/PWA builds intentionally have no native bridge.
+ * Narrow, typed API exposed by the WAVEROOM desktop preload.
+ * The browser/PWA build intentionally has no native process bridge.
  */
-
-export type WaveCoreCueId = string;
-
-export interface WaveCoreStatus {
-  ready: boolean;
-  backend: 'WASAPI' | 'ASIO' | 'unknown';
-  sampleRate?: number;
-  outputDevice?: string;
-}
-
+export interface WaveCorePickedFile { filePath: string; name: string; size: number; }
+export interface WaveCoreStatus { ready: boolean; backend: 'WASAPI' | 'ASIO' | 'unknown'; error?: string; }
 export interface WaveCoreCueStatus {
-  id: WaveCoreCueId;
-  playing: boolean;
-  gain: number;
+  id: string; playing: boolean; gain: number; positionSeconds: number; durationSeconds: number;
 }
-
 export interface WaveCoreBridge {
   getStatus(): Promise<WaveCoreStatus>;
-  loadCue(id: WaveCoreCueId, filePath: string, streamFromDisk?: boolean): Promise<void>;
-  unloadCue(id: WaveCoreCueId): Promise<void>;
-  playCue(id: WaveCoreCueId): Promise<void>;
-  stopCue(id: WaveCoreCueId): Promise<void>;
-  setCueGain(id: WaveCoreCueId, gain: number): Promise<void>;
-  fadeCue(id: WaveCoreCueId, from: number, to: number, durationMs: number): Promise<void>;
-  setCueLooping(id: WaveCoreCueId, looping: boolean): Promise<void>;
+  pickAudioFiles(): Promise<WaveCorePickedFile[]>;
+  loadCue(id: string, filePath: string, streamFromDisk?: boolean): Promise<void>;
+  unloadCue(id: string): Promise<void>;
+  playCue(id: string): Promise<void>;
+  pauseCue(id: string): Promise<void>;
+  stopCue(id: string): Promise<void>;
+  seekCue(id: string, positionSeconds: number): Promise<void>;
+  setCueGain(id: string, gain: number): Promise<void>;
+  fadeCue(id: string, from: number, to: number, durationMs: number, startIfStopped?: boolean): Promise<void>;
+  setCueLooping(id: string, looping: boolean): Promise<void>;
   setMasterGain(gain: number): Promise<void>;
-  getCueStatus(id: WaveCoreCueId): Promise<WaveCoreCueStatus>;
+  getCueStatus(id: string): Promise<WaveCoreCueStatus>;
+  stopAll(cueIds: string[]): Promise<void>;
 }
-
-declare global {
-  interface Window {
-    wavecore?: WaveCoreBridge;
-  }
-}
-
+declare global { interface Window { wavecore?: WaveCoreBridge; } }
 export function getWaveCoreBridge(): WaveCoreBridge | null {
   if (typeof window === 'undefined') return null;
   return window.wavecore ?? null;
 }
-
-export function isNativeWaveCoreAvailable(): boolean {
-  return getWaveCoreBridge() !== null;
-}
+export function isNativeWaveCoreAvailable(): boolean { return getWaveCoreBridge() !== null; }

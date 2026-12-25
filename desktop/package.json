@@ -1,0 +1,35 @@
+{
+  "name": "waveroom-desktop",
+  "private": true,
+  "version": "0.3.0",
+  "description": "WAVEROOM Desktop powered by WAVECORE",
+  "main": "main.cjs",
+  "scripts": {
+    "dev": "node scripts/dev.cjs",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.1"
+  },
+  "build": {
+    "appId": "com.waveroom.desktop",
+    "productName": "WAVEROOM",
+    "directories": { "output": "../release" },
+    "files": ["main.cjs", "preload.cjs", "package.json"],
+    "extraResources": [
+      { "from": "../dist-desktop", "to": "waveroom-ui" },
+      { "from": "../build/wavecore/Release/wavecore-host.exe", "to": "wavecore/wavecore-host.exe" }
+    ],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "artifactName": "WAVEROOM-\${version}-Windows-x64.\${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}
