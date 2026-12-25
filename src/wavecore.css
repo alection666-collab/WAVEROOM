@@ -246,3 +246,27 @@
  .localMiniPlayer{gap:5px}
  .localMiniTrackText small{font-size:7px}
 }
+
+
+/* Remembered Local Library folder controls */
+.localLibraryActions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-shrink:0}
+.waveSecondaryButton{display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #554875;background:#1a1b29;color:#d4c6ff;border-radius:8px;padding:11px 13px;font-size:10px;font-weight:750}
+.waveSecondaryButton:hover{border-color:#9c85d9;background:#252139}
+.waveSecondaryButton:disabled{opacity:.45;cursor:not-allowed}
+.localLibraryFolderBar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;padding:10px 12px;border:1px solid #302d42;border-radius:9px;background:#141722}
+.localLibraryFolderInfo{display:flex;align-items:center;gap:9px;min-width:0;color:#a994e8}
+.localLibraryFolderInfo>span{flex:0 0 auto;color:#928ba4;font:8px 'DM Mono';letter-spacing:.7px}
+.localLibraryFolderInfo>b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c5cad6;font:9px 'DM Mono'}
+.localLibraryFolderBar>button{display:flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;min-height:32px;padding:6px 10px;border:1px solid #51466f;border-radius:7px;background:#211e30;color:#cfc0ff;font-size:9px;font-weight:750}
+.localLibraryFolderBar>button:disabled{opacity:.4;cursor:not-allowed}
+.folderRefreshSpinning{animation:spin .8s linear infinite}
+.localTrackRow.selected{outline:1px solid #7560ae;outline-offset:-1px}
+.localTrackRow.playing .localTrackIcon{border-color:#8f78ca;background:#31274a;color:#d6c6ff}
+@media(max-width:700px){
+ .localLibraryActions{width:100%;display:grid;grid-template-columns:1fr 1fr}
+ .localLibraryActions>button{width:100%;padding:10px 8px;font-size:9px}
+ .localLibraryFolderBar{align-items:stretch;flex-direction:column}
+ .localLibraryFolderInfo{align-items:flex-start}
+ .localLibraryFolderInfo>b{white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+ .localLibraryFolderBar>button{width:100%}
+}
