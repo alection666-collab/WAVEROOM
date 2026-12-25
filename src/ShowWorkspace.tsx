@@ -215,13 +215,29 @@ export default function ShowWorkspace() {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      // PANIC is an emergency action: it must work even when a button or
+      // another control currently has keyboard focus.
+      if (event.key === 'Escape') {
+        if (event.repeat) return;
+        event.preventDefault();
+        void panicStop();
+        return;
+      }
+
+      if (event.repeat || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;
+
       const target = event.target as HTMLElement | null;
-      if (target && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(target.tagName))) return;
-      if (event.code === 'F5' || event.code === 'Space') { event.preventDefault(); void go(); }
-      if (event.key === 'Escape') { event.preventDefault(); void panicStop(); }
+      // Keep normal typing and native form-control keyboard behavior intact.
+      if (target && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
+
+      // Space is the global GO key, including while a GO button has focus.
+      if (event.code === 'F5' || event.code === 'Space' || event.key === ' ') {
+        event.preventDefault();
+        void go();
+      }
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
   });
 
   return (
