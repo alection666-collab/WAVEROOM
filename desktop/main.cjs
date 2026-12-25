@@ -214,10 +214,101 @@ async function validateAudioPath(filePath) {
 }
 
 ipcMain.handle('wavecore:getStatus', async () => wavecore.status());
+
+const LOCAL_LIBRARY_SETTINGS_FILE = path.join(app.getPath('userData'), 'local-library.json');
+const MAX_LOCAL_LIBRARY_FILES = 20000;
+
+function readLocalLibrarySettings() {
+  try {
+    const value = JSON.parse(fs.readFileSync(LOCAL_LIBRARY_SETTINGS_FILE, 'utf8'));
+    return value && typeof value.folderPath === 'string' ? value : { folderPath: '' };
+  } catch { return { folderPath: '' }; }
+}
+
+async function saveLocalLibraryFolder(folderPath) {
+  await fs.promises.mkdir(path.dirname(LOCAL_LIBRARY_SETTINGS_FILE), { recursive: true });
+  const temporary = LOCAL_LIBRARY_SETTINGS_FILE + '.tmp';
+  await fs.promises.writeFile(temporary, JSON.stringify({ folderPath, updatedAt: new Date().toISOString() }, null, 2), 'utf8');
+  await fs.promises.rename(temporary, LOCAL_LIBRARY_SETTINGS_FILE);
+}
+
+async function scanAudioDirectory(folderPath) {
+  if (typeof folderPath !== 'string' || !path.isAbsolute(folderPath)) {
+    throw new Error('Путь к папке должен быть абсолютным.');
+  }
+  const root = path.resolve(folderPath);
+  const rootStat = await fs.promises.stat(root);
+  if (!rootStat.isDirectory()) throw new Error('Сохранённый путь больше не является папкой.');
+
+  const files = [];
+  const pending = [root];
+  while (pending.length && files.length < MAX_LOCAL_LIBRARY_FILES) {
+    const current = pending.pop();
+    let entries;
+    try { entries = await fs.promises.readdir(current, { withFileTypes: true }); }
+    catch (error) {
+      if (current === root) throw error;
+      console.warn('Не удалось просканировать папку WAVEROOM:', current, error);
+      continue;
+    }
+    entries.sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+    for (const entry of entries) {
+      if (files.length >= MAX_LOCAL_LIBRARY_FILES) break;
+      const fullPath = path.join(current, entry.name);
+      if (entry.isDirectory()) {
+        pending.push(fullPath);
+      } else if (entry.isFile() && AUDIO_EXTENSIONS.has(path.extname(entry.name).toLowerCase())) {
+        try {
+          const stat = await fs.promises.stat(fullPath);
+          if (stat.isFile()) files.push({ filePath: fullPath, name: entry.name, size: stat.size });
+        } catch (error) {
+          console.warn('Не удалось прочитать аудиофайл WAVEROOM:', fullPath, error);
+        }
+      }
+    }
+  }
+  files.sort((a, b) => a.filePath.localeCompare(b.filePath, 'ru'));
+  return { files, truncated: pending.length > 0 };
+}
+
+ipcMain.handle('wavecore:getLocalLibraryFolder', async () => {
+  return readLocalLibrarySettings().folderPath || '';
+});
+
+ipcMain.handle('wavecore:pickLocalLibraryFolder', async event => {
+  const parent = BrowserWindow.fromWebContents(event.sender);
+  const savedFolder = readLocalLibrarySettings().folderPath;
+  const defaultPath = savedFolder && fs.existsSync(savedFolder) ? savedFolder : app.getPath('music');
+  const result = await dialog.showOpenDialog(parent || undefined, {
+    title: 'Выбрать папку с музыкой для WAVEROOM',
+    defaultPath,
+    properties: ['openDirectory']
+  });
+  if (result.canceled || !result.filePaths[0]) return null;
+  const folderPath = path.resolve(result.filePaths[0]);
+  const stat = await fs.promises.stat(folderPath);
+  if (!stat.isDirectory()) throw new Error('Выбранный путь не является папкой.');
+  await saveLocalLibraryFolder(folderPath);
+  const scan = await scanAudioDirectory(folderPath);
+  return { folderPath, files: scan.files, truncated: scan.truncated };
+});
+
+ipcMain.handle('wavecore:scanLocalLibraryFolder', async (_event, requestedPath) => {
+  const savedFolder = readLocalLibrarySettings().folderPath;
+  if (!savedFolder || path.resolve(String(requestedPath || '')) !== path.resolve(savedFolder)) {
+    throw new Error('Путь не совпадает с сохранённой папкой Local Library.');
+  }
+  const scan = await scanAudioDirectory(savedFolder);
+  return { folderPath: savedFolder, files: scan.files, truncated: scan.truncated };
+});
+
 ipcMain.handle('wavecore:pickAudioFiles', async event => {
   const parent = BrowserWindow.fromWebContents(event.sender);
+  const savedFolder = readLocalLibrarySettings().folderPath;
+  const defaultPath = savedFolder && fs.existsSync(savedFolder) ? savedFolder : app.getPath('music');
   const result = await dialog.showOpenDialog(parent || undefined, {
     title: 'Добавить аудиофайлы в WAVEROOM',
+    defaultPath,
     properties: ['openFile', 'multiSelections'],
     filters: [{ name: 'Audio', extensions: ['wav', 'mp3', 'flac'] }]
   });
