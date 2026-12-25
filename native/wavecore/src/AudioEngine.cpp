@@ -161,6 +161,19 @@ bool AudioEngine::playCue(const std::string& id, std::string& error) {
     return true;
 }
 
+bool AudioEngine::pauseCue(const std::string& id, std::string& error) {
+    Cue* cue = findCue(id, error);
+    if (!cue) return false;
+
+    const ma_result result = ma_sound_stop(&cue->sound);
+    if (result != MA_SUCCESS) {
+        error = std::string("Could not pause cue: ") + ma_result_description(result);
+        return false;
+    }
+    error.clear();
+    return true;
+}
+
 bool AudioEngine::stopCue(const std::string& id, std::string& error) {
     Cue* cue = findCue(id, error);
     if (!cue) return false;
@@ -170,6 +183,23 @@ bool AudioEngine::stopCue(const std::string& id, std::string& error) {
     if (stopResult != MA_SUCCESS || seekResult != MA_SUCCESS) {
         const ma_result result = stopResult != MA_SUCCESS ? stopResult : seekResult;
         error = std::string("Could not reset cue: ") + ma_result_description(result);
+        return false;
+    }
+    error.clear();
+    return true;
+}
+
+bool AudioEngine::seekCue(const std::string& id, float positionSeconds, std::string& error) {
+    Cue* cue = findCue(id, error);
+    if (!cue) return false;
+    if (!std::isfinite(positionSeconds) || positionSeconds < 0.0f) {
+        error = "Seek position must be a non-negative finite number.";
+        return false;
+    }
+
+    const ma_result result = ma_sound_seek_to_second(&cue->sound, positionSeconds);
+    if (result != MA_SUCCESS) {
+        error = std::string("Could not seek cue: ") + ma_result_description(result);
         return false;
     }
     error.clear();
@@ -260,6 +290,31 @@ bool AudioEngine::cueGain(const std::string& id, float& gain, std::string& error
     Cue* cue = findCue(id, error);
     if (!cue) return false;
     gain = ma_sound_get_volume(&cue->sound);
+    error.clear();
+    return true;
+}
+
+bool AudioEngine::cuePosition(const std::string& id, float& positionSeconds,
+                              float& durationSeconds, std::string& error) const {
+    Cue* cue = findCue(id, error);
+    if (!cue) return false;
+
+    const ma_result cursorResult =
+        ma_sound_get_cursor_in_seconds(&cue->sound, &positionSeconds);
+    if (cursorResult != MA_SUCCESS) {
+        error = std::string("Could not read cue position: ") +
+                ma_result_description(cursorResult);
+        return false;
+    }
+
+    const ma_result lengthResult =
+        ma_sound_get_length_in_seconds(&cue->sound, &durationSeconds);
+    if (lengthResult != MA_SUCCESS) {
+        error = std::string("Could not read cue duration: ") +
+                ma_result_description(lengthResult);
+        return false;
+    }
+
     error.clear();
     return true;
 }
