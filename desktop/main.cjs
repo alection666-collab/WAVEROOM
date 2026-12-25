@@ -295,8 +295,11 @@ function createWindow() {
       : url.startsWith('http://127.0.0.1:4173/');
     if (!allowed) event.preventDefault();
   });
-  if (app.isPackaged) window.loadFile(path.join(process.resourcesPath, 'waveroom-ui', 'desktop.html'));
-  else window.loadURL(process.env.WAVECORE_DEV_SERVER_URL || 'http://127.0.0.1:4173');
+  if (app.isPackaged) {
+    window.loadFile(path.join(process.resourcesPath, 'waveroom-ui', 'desktop.html'));
+  } else {
+    window.loadURL(process.env.WAVECORE_DEV_SERVER_URL || 'http://127.0.0.1:4173/desktop.html');
+  }
   return window;
 }
 
