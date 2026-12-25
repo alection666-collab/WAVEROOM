@@ -158,3 +158,90 @@
   .showClock{padding:9px}
   .showClock small{display:none}
 }
+
+
+/* Local Library docked mini-player and immersive player */
+.localMusicLayout{grid-template-columns:minmax(0,1fr)}
+.localMusicPanel{padding-bottom:125px}
+.localMiniPlayer{
+ position:fixed;z-index:16;left:249px;right:24px;bottom:14px;min-height:82px;
+ display:grid;grid-template-columns:minmax(170px,1fr) minmax(150px,1.3fr) minmax(125px,.75fr) auto;
+ align-items:center;gap:15px;padding:11px 15px;
+ border:1px solid #554875;border-radius:13px;
+ background:linear-gradient(115deg,#211c32f2,#111722f5 58%,#171d2bf5);
+ box-shadow:0 12px 45px #000b,0 0 25px #9273ff18;backdrop-filter:blur(18px)
+}
+.localMiniPlayer.collapsed{min-height:53px;grid-template-columns:minmax(0,1fr) auto;padding:6px 12px;gap:10px}
+.localMiniIdentity{display:flex;align-items:center;gap:11px;min-width:0}
+.localMiniArtwork{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border:1px solid #51466f;border-radius:10px;background:linear-gradient(145deg,#32284b,#172334);color:#c8b3ff}
+.localMiniArtwork.playing svg{filter:drop-shadow(0 0 9px #b49bff);animation:spin 8s linear infinite}
+.localMiniTrackText{display:block;min-width:0}
+.localMiniTrackText b,.localMiniTrackText small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.localMiniTrackText b{font-size:11px;color:#ece9f5}
+.localMiniTrackText small{margin-top:5px;font:8px 'DM Mono';letter-spacing:.6px;color:#9989be}
+.localMiniProgress{min-width:0}
+.localMiniProgress input,.localFullProgress input{display:block;width:100%;accent-color:#b29aff}
+.localMiniProgress>div,.localFullProgress>div{display:flex;justify-content:space-between;margin-top:3px;color:#858da0;font:8px 'DM Mono'}
+.localMiniVolume,.localFullVolume{display:flex;align-items:center;gap:8px;min-width:0;color:#a89bbf}
+.localMiniVolume input,.localFullVolume input{width:100%;min-width:45px;accent-color:#b29aff}
+.localMiniVolume small,.localFullVolume small{width:31px;text-align:right;color:#9da4b3;font:8px 'DM Mono'}
+.localMiniActions{display:flex;align-items:center;gap:5px}
+.localMiniActions button,.localFullTransport button{
+ width:32px;height:32px;display:grid;place-items:center;border:1px solid transparent;border-radius:8px;background:transparent;color:#aaa5ba
+}
+.localMiniActions button:hover,.localFullTransport button:hover{border-color:#5a4b7e;background:#29233b;color:#e5dcff}
+.localMiniActions button.main,.localFullTransport button.main{
+ width:39px;height:39px;border:0;border-radius:50%;background:#b29aff;color:#171321;box-shadow:0 4px 15px #9273ff44
+}
+.localMiniActions button.main:hover,.localFullTransport button.main:hover{background:#c6b5ff}
+.localMiniActions button.expand{color:#c7b5ff}
+.localMiniPlayer.collapsed .localMiniArtwork{width:36px;height:36px;flex-basis:36px}
+.localMiniPlayer.collapsed .localMiniArtwork svg{width:19px;height:19px}
+.localFullOverlay{
+ position:fixed;z-index:90;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ padding:28px;background:radial-gradient(ellipse at 50% 35%,#30284c,#0a0c13 68%);text-align:center
+}
+.localFullClose{position:absolute;top:24px;right:28px;width:42px;height:42px;display:grid;place-items:center;border:1px solid #ffffff20;border-radius:50%;background:#ffffff0b;color:#c7bddb}
+.localFullDisc{
+ width:clamp(170px,25vw,270px);height:clamp(170px,25vw,270px);display:grid;place-items:center;margin-bottom:26px;
+ border:1px solid #5b5076;border-radius:50%;color:#c4b1ff;
+ background:repeating-radial-gradient(circle,#171824 0 5px,#302b45 6px 7px);
+ box-shadow:0 0 75px #9874ff2e
+}
+.localFullDisc.playing{animation:spin 15s linear infinite}
+.localFullOverlay h1{max-width:min(900px,90vw);font-size:clamp(22px,3vw,38px);letter-spacing:-1px;overflow-wrap:anywhere;margin:12px 0}
+.localFullOverlay p{margin:0;color:#9aa3b5;font-size:11px}
+.localFullProgress{width:min(700px,90vw);margin:28px 0 12px}
+.localFullTransport{display:flex;align-items:center;justify-content:center;gap:15px;margin:17px 0}
+.localFullTransport button{width:42px;height:42px}
+.localFullTransport button.main{width:58px;height:58px}
+.localFullVolume{width:min(360px,80vw);margin-top:16px}
+.localMiniPlayer button:disabled,.localFullOverlay button:disabled{opacity:.35;cursor:not-allowed}
+@media(max-width:1050px){
+ .localMiniPlayer{left:213px;right:16px;grid-template-columns:minmax(140px,1fr) minmax(125px,1.2fr) minmax(105px,.7fr) auto;gap:9px;padding:9px 11px}
+ .localMiniActions{gap:2px}
+ .localMiniActions button{width:29px;height:29px}
+}
+@media(max-width:760px){
+ .localMiniPlayer{left:12px;right:12px;bottom:12px;min-height:68px;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:8px 10px}
+ .localMiniProgress,.localMiniVolume{display:none}
+ .localMiniArtwork{width:40px;height:40px;flex-basis:40px}
+ .localMiniTrackText b{font-size:10px}
+ .localMiniActions{gap:2px}
+ .localMiniActions button{width:28px;height:30px}
+ .localMiniActions button.main{width:36px;height:36px}
+ .localMiniPlayer.collapsed{min-height:48px}
+ .localFullOverlay{padding:18px}
+ .localFullDisc{width:min(52vw,205px);height:min(52vw,205px);margin-bottom:20px}
+ .localFullTransport{gap:8px}
+ .localFullTransport button{width:37px;height:37px}
+ .localFullTransport button.main{width:52px;height:52px}
+ .localFullOverlay h1{font-size:clamp(18px,5.5vw,26px)}
+ .localFullClose{top:12px;right:12px}
+}
+@media(max-width:420px){
+ .localMiniActions button:not(.main):nth-child(1),
+ .localMiniActions button:not(.main):nth-child(3){display:none}
+ .localMiniPlayer{gap:5px}
+ .localMiniTrackText small{font-size:7px}
+}
