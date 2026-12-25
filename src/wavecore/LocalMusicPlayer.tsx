@@ -1,5 +1,5 @@
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, ChevronUp, Disc3, FileAudio, FolderPlus, ListMusic, Maximize2, Minimize2, Pause, Play, SkipBack, SkipForward, Square, Volume2 } from 'lucide-react';
+import { ChevronDown, ChevronUp, Disc3, FileAudio, FolderOpen, FolderPlus, ListMusic, Maximize2, Minimize2, Pause, Play, RefreshCw, SkipBack, SkipForward, Square, Volume2 } from 'lucide-react';
 import { getWaveCoreBridge, type WaveCorePickedFile } from './bridge';
 
 type LocalTrack = {
@@ -8,6 +8,7 @@ type LocalTrack = {
   size: number;
   filePath?: string;
   url?: string;
+  folderPath?: string;
 };
 
 const STORAGE_KEY = 'wr-local-music-v1';
@@ -46,6 +47,9 @@ export default function LocalMusicPlayer() {
   const loadedCues = useRef(new Set<string>());
   const browserUrls = useRef(new Set<string>());
   const [tracks, setTracks] = useState<LocalTrack[]>(readTracks);
+  const [libraryFolder, setLibraryFolder] = useState('');
+  const [folderBusy, setFolderBusy] = useState(false);
+  const [folderScanning, setFolderScanning] = useState(false);
   const [activeId, setActiveId] = useState('');
   const [selectedId, setSelectedId] = useState('');
   const [playing, setPlaying] = useState(false);
@@ -60,6 +64,109 @@ export default function LocalMusicPlayer() {
   const [busy, setBusy] = useState(false);
 
   const activeTrack = useMemo(() => tracks.find(track => track.id === activeId) || null, [tracks, activeId]);
+  function applyFolderScan(folderPath: string, files: WaveCorePickedFile[]) {
+    const filePaths = new Set(files.map(file => file.filePath));
+    const active = tracks.find(track => track.id === activeId);
+    if (active?.folderPath === folderPath && active.filePath && !filePaths.has(active.filePath)) {
+      if (bridge && loadedCues.current.has(active.id)) {
+        void bridge.stopCue(active.id).catch(() => undefined);
+        void bridge.unloadCue(active.id).catch(() => undefined);
+        loadedCues.current.delete(active.id);
+      }
+      setActiveId('');
+      setSelectedId('');
+      setPlaying(false);
+      setPosition(0);
+      setDuration(0);
+    }
+
+    setTracks(previous => {
+      const previousByPath = new Map(previous.filter(track => track.filePath).map(track => [track.filePath as string, track]));
+      const scanned = files.map(file => {
+        const existing = previousByPath.get(file.filePath);
+        return existing
+          ? { ...existing, name: file.name, size: file.size, filePath: file.filePath, folderPath }
+          : { id: createId(), name: file.name, size: file.size, filePath: file.filePath, folderPath };
+      });
+      const retained = previous.filter(track =>
+        track.folderPath !== folderPath && (!track.filePath || !filePaths.has(track.filePath))
+      );
+      return [...retained, ...scanned];
+    });
+  }
+
+  useEffect(() => {
+    if (!bridge) return;
+    let alive = true;
+    const restoreFolder = async () => {
+      try {
+        const savedFolder = await bridge.getLocalLibraryFolder();
+        if (!alive || !savedFolder) return;
+        setLibraryFolder(savedFolder);
+        setFolderScanning(true);
+        const scan = await bridge.scanLocalLibraryFolder(savedFolder);
+        if (!alive) return;
+        applyFolderScan(savedFolder, scan.files);
+        setMessage(
+          'Папка восстановлена. Найдено файлов: ' + scan.files.length +
+          (scan.truncated ? ' (показаны первые 20 000).' : '')
+        );
+      } catch (error) {
+        if (alive) setMessage(
+          'Не удалось прочитать сохранённую папку: ' +
+          (error instanceof Error ? error.message : 'ошибка доступа') +
+          '. Выбери папку заново.'
+        );
+      } finally {
+        if (alive) setFolderScanning(false);
+      }
+    };
+    void restoreFolder();
+    return () => { alive = false; };
+  }, [bridge]);
+
+  async function chooseLibraryFolder() {
+    if (!bridge) return;
+    setFolderBusy(true);
+    setFolderScanning(true);
+    setMessage('');
+    try {
+      const result = await bridge.pickLocalLibraryFolder();
+      if (!result) return;
+      setLibraryFolder(result.folderPath);
+      applyFolderScan(result.folderPath, result.files);
+      setMessage(
+        'Папка сохранена. Найдено аудиофайлов: ' + result.files.length +
+        (result.truncated ? ' (первые 20 000).' : '')
+      );
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Не удалось выбрать папку с музыкой.');
+    } finally {
+      setFolderBusy(false);
+      setFolderScanning(false);
+    }
+  }
+
+  async function rescanLibraryFolder() {
+    if (!bridge || !libraryFolder) return;
+    setFolderScanning(true);
+    setMessage('');
+    try {
+      const result = await bridge.scanLocalLibraryFolder(libraryFolder);
+      applyFolderScan(result.folderPath, result.files);
+      setMessage(
+        'Библиотека обновлена. Найдено аудиофайлов: ' + result.files.length +
+        (result.truncated ? ' (первые 20 000).' : '')
+      );
+    } catch (error) {
+      setMessage(
+        'Не удалось просканировать папку: ' +
+        (error instanceof Error ? error.message : 'ошибка доступа') +
+        '. Проверь путь и права доступа.'
+      );
+    } finally { setFolderScanning(false); }
+  }
+
 
   useEffect(() => {
     if (bridge) {
@@ -83,8 +190,8 @@ export default function LocalMusicPlayer() {
 
   useEffect(() => {
     try {
-      const persistent = tracks.filter(track => !!track.filePath).map(({ id, name, size, filePath }) =>
-        ({ id, name, size, filePath })
+      const persistent = tracks.filter(track => !!track.filePath).map(({ id, name, size, filePath, folderPath }) =>
+        ({ id, name, size, filePath, folderPath })
       );
       localStorage.setItem(STORAGE_KEY, JSON.stringify(persistent));
     } catch { /* Storage may be full or disabled. */ }
@@ -131,11 +238,15 @@ export default function LocalMusicPlayer() {
     setMessage('');
     try {
       const files: WaveCorePickedFile[] = await bridge.pickAudioFiles();
-      const additions = files.map(file => ({ id: createId(), name: file.name, size: file.size, filePath: file.filePath }));
-      if (additions.length) {
-        setTracks(previous => [...previous, ...additions]);
-        setMessage('Добавлено файлов: ' + additions.length);
-      }
+      setTracks(previous => {
+        const known = new Set(previous.map(track => track.filePath).filter(Boolean));
+        const additions = files
+          .filter(file => !known.has(file.filePath))
+          .map(file => ({ id: createId(), name: file.name, size: file.size, filePath: file.filePath }));
+        if (additions.length) setMessage('Добавлено файлов: ' + additions.length);
+        else if (files.length) setMessage('Выбранные файлы уже есть в библиотеке.');
+        return [...previous, ...additions];
+      });
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Не удалось добавить файлы.');
     } finally { setBusy(false); }
@@ -293,9 +404,16 @@ export default function LocalMusicPlayer() {
           <h2>Моя музыка</h2>
           <p>Файлы с диска, отдельный локальный плеер и собственная очередь воспроизведения.</p>
         </div>
-        <button className="wavePrimaryButton" disabled={busy || (!!bridge && !nativeReady)} onClick={() => bridge ? void addNativeFiles() : inputRef.current?.click()}>
-          <FolderPlus size={16}/> {busy ? 'Добавляем…' : 'Добавить файлы'}
-        </button>
+        <div className="localLibraryActions">
+          {bridge && (
+            <button className="waveSecondaryButton" disabled={folderBusy || folderScanning || !nativeReady} onClick={() => void chooseLibraryFolder()}>
+              <FolderOpen size={16}/> {folderBusy ? 'Выбираем…' : 'Выбрать папку'}
+            </button>
+          )}
+          <button className="wavePrimaryButton" disabled={busy || (!!bridge && !nativeReady)} onClick={() => bridge ? void addNativeFiles() : inputRef.current?.click()}>
+            <FolderPlus size={16}/> {busy ? 'Добавляем…' : 'Добавить файлы'}
+          </button>
+        </div>
         {!bridge && <input ref={inputRef} className="waveHiddenInput" type="file" multiple accept=".wav,.mp3,.flac,audio/*" onChange={addBrowserFiles}/>}
       </div>
 
@@ -304,6 +422,20 @@ export default function LocalMusicPlayer() {
         <b>{bridge ? (nativeReady ? 'WAVECORE · WASAPI' : 'WAVECORE OFFLINE') : 'BROWSER AUDIO'}</b>
         <small>{bridge ? (nativeReady ? 'Нативный аудиодвижок подключён' : backendError || 'Ожидание запуска аудиодвижка') : 'Локальные файлы воспроизводятся средствами браузера'}</small>
       </div>
+
+      {bridge && (
+        <div className="localLibraryFolderBar">
+          <div className="localLibraryFolderInfo">
+            <FolderOpen size={16}/>
+            <span>ПАПКА МУЗЫКИ</span>
+            <b title={libraryFolder || 'Папка не выбрана'}>{libraryFolder || 'Папка не выбрана'}</b>
+          </div>
+          <button type="button" disabled={!libraryFolder || folderScanning || !nativeReady} onClick={() => void rescanLibraryFolder()}>
+            <RefreshCw size={14} className={folderScanning ? 'folderRefreshSpinning' : ''}/>
+            {folderScanning ? 'Сканируем…' : 'Пересканировать'}
+          </button>
+        </div>
+      )}
 
       {message && <div className="waveInlineMessage">{message}</div>}
 
