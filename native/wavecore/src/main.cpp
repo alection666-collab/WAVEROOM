@@ -156,6 +156,12 @@ int main() {
             continue;
         }
 
+        if (command == "STOPALL") {
+            if (engine.stopAll(error)) emitOk("all_cues_stopped");
+            else emitError(error);
+            continue;
+        }
+
         if (command == "SEEK") {
             std::string id;
             float position = 0.0f;
