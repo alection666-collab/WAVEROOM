@@ -12,9 +12,12 @@ This checklist is for the first Windows-native validation pass.
 - [ ] Load and play one MP3 cue.
 - [ ] Load and play one FLAC cue.
 - [ ] Start two independent cues and confirm concurrent playback.
+- [ ] Test pause/resume without losing the playback position.
+- [ ] Test seeking and duration/position reporting.
 - [ ] Test cue gain and master gain.
-- [ ] Test fade-in and looping.
-- [ ] Confirm STOP returns the cue to its beginning.
+- [ ] Test fade-in, fade-out and looping.
+- [ ] Confirm STOP rewinds the cue to its beginning.
+- [ ] Confirm STOPALL stops every active cue.
 - [ ] Test Unicode filenames and paths with spaces.
 
 ## Device and stability
