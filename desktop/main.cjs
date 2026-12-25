@@ -242,7 +242,8 @@ async function scanAudioDirectory(folderPath) {
 
   const files = [];
   const pending = [root];
-  while (pending.length && files.length < MAX_LOCAL_LIBRARY_FILES) {
+  let truncated = false;
+  while (pending.length) {
     const current = pending.pop();
     let entries;
     try { entries = await fs.promises.readdir(current, { withFileTypes: true }); }
@@ -253,7 +254,10 @@ async function scanAudioDirectory(folderPath) {
     }
     entries.sort((a, b) => a.name.localeCompare(b.name, 'ru'));
     for (const entry of entries) {
-      if (files.length >= MAX_LOCAL_LIBRARY_FILES) break;
+      if (files.length >= MAX_LOCAL_LIBRARY_FILES) {
+        truncated = true;
+        break;
+      }
       const fullPath = path.join(current, entry.name);
       if (entry.isDirectory()) {
         pending.push(fullPath);
@@ -266,9 +270,10 @@ async function scanAudioDirectory(folderPath) {
         }
       }
     }
+    if (truncated) break;
   }
   files.sort((a, b) => a.filePath.localeCompare(b.filePath, 'ru'));
-  return { files, truncated: pending.length > 0 };
+  return { files, truncated };
 }
 
 ipcMain.handle('wavecore:getLocalLibraryFolder', async () => {
