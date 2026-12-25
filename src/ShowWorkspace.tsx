@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertOctagon, ArrowDown, ArrowUp, AudioLines, CheckCircle2, Circle, Clock3, FilePlus2, Play, Radio, Square, Volume2, X } from 'lucide-react';
+import { AlertOctagon, ArrowDown, ArrowUp, AudioLines, CheckCircle2, Circle, Clock3, FilePlus2, Pause, Play, Radio, Square, Volume2, X } from 'lucide-react';
 import { getWaveCoreBridge, type WaveCorePickedFile, type WaveCoreCueStatus } from './wavecore/bridge';
 
 type ShowCue = { id: string; name: string; filePath: string; size: number; streamFromDisk: boolean };
@@ -152,6 +152,12 @@ export default function ShowWorkspace() {
     catch (error) { setMessage(error instanceof Error ? error.message : 'Не удалось выполнить Fade Out.'); }
   }
 
+  async function pauseCue(cue: ShowCue) {
+    if (!bridge) return;
+    try { await bridge.pauseCue(cue.id); }
+    catch (error) { setMessage(error instanceof Error ? error.message : 'Не удалось поставить Cue на паузу.'); }
+  }
+
   async function stopCue(cue: ShowCue) {
     if (!bridge) return;
     try { await bridge.stopCue(cue.id); }
@@ -199,7 +205,7 @@ export default function ShowWorkspace() {
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       if (target && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(target.tagName))) return;
-      if (event.code === 'F5') { event.preventDefault(); void go(); }
+      if (event.code === 'F5' || event.code === 'Space') { event.preventDefault(); void go(); }
       if (event.key === 'Escape') { event.preventDefault(); void panicStop(); }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -256,6 +262,7 @@ export default function ShowWorkspace() {
                   <span className="showCueTime">{cueStatus?.durationSeconds ? formatTime(cueStatus.durationSeconds) : '—:—'}</span>
                   <div className="showCueActions">
                     <button className="cueGo" title="GO — запуск Cue" disabled={!nativeReady || busy} onClick={() => void go(cue)}><Play size={14} fill="currentColor"/> GO</button>
+                    <button title="Пауза" disabled={!nativeReady || busy} onClick={() => void pauseCue(cue)}><Pause size={13}/></button>
                     <button title="Fade In 1.5 s" disabled={!nativeReady || busy} onClick={() => void fadeIn(cue)}>IN</button>
                     <button title="Fade Out 1.5 s" disabled={!nativeReady || busy} onClick={() => void fadeOut(cue)}>OUT</button>
                     <button title="Stop and rewind" disabled={!nativeReady || busy} onClick={() => void stopCue(cue)}><Square size={13}/></button>
