@@ -3,6 +3,9 @@ const invoke = (channel, ...args) => ipcRenderer.invoke(channel, ...args);
 contextBridge.exposeInMainWorld('wavecore', Object.freeze({
   getStatus: () => invoke('wavecore:getStatus'),
   pickAudioFiles: () => invoke('wavecore:pickAudioFiles'),
+  getLocalLibraryFolder: () => invoke('wavecore:getLocalLibraryFolder'),
+  pickLocalLibraryFolder: () => invoke('wavecore:pickLocalLibraryFolder'),
+  scanLocalLibraryFolder: folderPath => invoke('wavecore:scanLocalLibraryFolder', folderPath),
   loadCue: (id, filePath, streamFromDisk = true) => invoke('wavecore:loadCue', id, filePath, streamFromDisk),
   unloadCue: id => invoke('wavecore:unloadCue', id),
   playCue: id => invoke('wavecore:playCue', id),
