@@ -11,6 +11,7 @@ type Props = {
   activeTrackId: string | null;
   playing: boolean;
   onTracksChange: (tracks: DiscoveryTrack[]) => void;
+  onEnterLocal: () => void;
 };
 
 type MusicTab = 'online' | 'local';
@@ -26,6 +27,8 @@ export default function MusicWorkspace(props: Props) {
   }, [props.artistToOpen]);
 
   const chooseTab = (next: MusicTab) => {
+    if (next === tab) return;
+    if (next === 'local') props.onEnterLocal();
     setTab(next);
     try { localStorage.setItem('wr-music-workspace-tab', next); } catch { /* Private browsing. */ }
   };
