@@ -11,6 +11,9 @@ class WaveCoreProcess {
     this.child = null;
     this.ready = false;
     this.backend = 'unknown';
+    this.deviceName = '';
+    this.sampleRate = 0;
+    this.channels = 0;
     this.error = '';
     this.buffer = '';
     this.pending = null;
@@ -66,6 +69,9 @@ class WaveCoreProcess {
     });
     this.child.on('exit', (code, signal) => {
       this.ready = false;
+      this.deviceName = '';
+      this.sampleRate = 0;
+      this.channels = 0;
       const error = new Error('WAVECORE завершился: code=' + code + ', signal=' + signal);
       this.error = error.message;
       this.rejectPending(error);
@@ -103,6 +109,9 @@ class WaveCoreProcess {
     if (message.event === 'ready') {
       this.ready = true;
       this.backend = message.backend || 'unknown';
+      this.deviceName = typeof message.device === 'string' ? message.device : '';
+      this.sampleRate = Number(message.sampleRate) || 0;
+      this.channels = Number(message.channels) || 0;
       this.error = '';
       if (this.resolveReady) this.resolveReady(message);
       this.resolveReady = null;
@@ -162,6 +171,9 @@ class WaveCoreProcess {
     return {
       ready: this.ready,
       backend: this.ready ? this.backend : 'unknown',
+      playbackDeviceName: this.ready ? this.deviceName : undefined,
+      sampleRate: this.ready ? this.sampleRate : undefined,
+      channels: this.ready ? this.channels : undefined,
       error: this.ready ? undefined : this.error || 'WAVECORE ещё не запущен.'
     };
   }
