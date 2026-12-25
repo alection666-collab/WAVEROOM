@@ -56,7 +56,10 @@ int main() {
 
     std::cout << "{\"ok\":true,\"event\":\"ready\",\"product\":\"WAVECORE\","
               << "\"backend\":\"" << wavecore::AudioEngine::backendName()
-              << "\",\"protocol\":1}" << std::endl;
+              << "\",\"device\":\"" << jsonEscape(engine.playbackDeviceName())
+              << "\",\"sampleRate\":" << engine.playbackSampleRate()
+              << ",\"channels\":" << engine.playbackChannels()
+              << ",\"protocol\":1}" << std::endl;
 
     std::string line;
     while (std::getline(std::cin, line)) {
