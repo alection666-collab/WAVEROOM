@@ -240,8 +240,9 @@
  .localFullClose{top:12px;right:12px}
 }
 @media(max-width:420px){
- .localMiniActions button:not(.main):nth-child(1),
- .localMiniActions button:not(.main):nth-child(3){display:none}
+ .localMiniPlayer:not(.collapsed) .localMiniActions button:nth-child(1),
+ .localMiniPlayer:not(.collapsed) .localMiniActions button:nth-child(3),
+ .localMiniPlayer:not(.collapsed) .localMiniActions button:nth-child(4){display:none}
  .localMiniPlayer{gap:5px}
  .localMiniTrackText small{font-size:7px}
 }
