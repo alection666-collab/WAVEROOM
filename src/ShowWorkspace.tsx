@@ -31,6 +31,7 @@ export default function ShowWorkspace() {
   const [status, setStatus] = useState<WaveCoreCueStatus[]>([]);
   const [nativeReady, setNativeReady] = useState(false);
   const [backendError, setBackendError] = useState('');
+  const [outputDescription, setOutputDescription] = useState('');
   const [busy, setBusy] = useState(false);
   const [preload, setPreload] = useState(true);
   const [message, setMessage] = useState('');
@@ -52,6 +53,13 @@ export default function ShowWorkspace() {
         if (!alive) return;
         setNativeReady(result.ready);
         setBackendError(result.ready ? '' : result.error || '');
+        setOutputDescription(result.ready
+          ? [
+              result.playbackDeviceName || '',
+              result.sampleRate ? (result.sampleRate / 1000).toFixed(1) + ' kHz' : '',
+              result.channels ? result.channels + ' ch' : ''
+            ].filter(Boolean).join(' · ')
+          : '');
       } catch (error) {
         if (alive) setBackendError(error instanceof Error ? error.message : 'WAVECORE недоступен.');
       }
@@ -233,7 +241,7 @@ export default function ShowWorkspace() {
         <div className={'waveEngineStatus ' + (nativeReady ? 'ready' : 'offline')}>
           <span className={nativeReady ? 'on' : 'off'}/>
           <b>{nativeReady ? 'WAVECORE · WASAPI ONLINE' : 'WAVECORE OFFLINE'}</b>
-          <small>{nativeReady ? 'Нативные каналы доступны' : backendError || 'Ожидание запуска движка'}</small>
+          <small>{nativeReady ? (outputDescription || 'Устройство вывода запущено') : backendError || 'Ожидание запуска движка'}</small>
         </div>
       )}
 
