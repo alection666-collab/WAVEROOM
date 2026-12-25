@@ -24,11 +24,13 @@ The desktop shell expects the native binary at build/wavecore/Release/wavecore-h
 
     npm run build:desktop
 
+The desktop renderer uses desktop.html and a relative asset base. It intentionally does not register the browser service worker.
+
 ## Create the Windows x64 installer
 
     npm --prefix desktop run dist
 
-The installer is written to release/.
+The NSIS installer is written to release/. GitHub Actions also publishes the installer as a downloadable workflow artifact.
 
 ## Security model
 
