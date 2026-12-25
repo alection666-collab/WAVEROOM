@@ -3,7 +3,14 @@
  * The browser/PWA build intentionally has no native process bridge.
  */
 export interface WaveCorePickedFile { filePath: string; name: string; size: number; }
-export interface WaveCoreStatus { ready: boolean; backend: 'WASAPI' | 'ASIO' | 'unknown'; error?: string; }
+export interface WaveCoreStatus {
+  ready: boolean;
+  backend: 'WASAPI' | 'ASIO' | 'unknown';
+  playbackDeviceName?: string;
+  sampleRate?: number;
+  channels?: number;
+  error?: string;
+}
 export interface WaveCoreCueStatus {
   id: string; playing: boolean; gain: number; positionSeconds: number; durationSeconds: number;
 }
