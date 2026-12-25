@@ -1,0 +1,61 @@
+name: Build WAVEROOM Desktop for Windows
+
+on:
+  push:
+    branches:
+      - feature/wavecore-native-foundation
+    paths:
+      - "src/**"
+      - "desktop/**"
+      - "native/wavecore/**"
+      - "desktop.html"
+      - "vite.config.desktop.ts"
+      - "package.json"
+      - ".github/workflows/waveroom-desktop.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: waveroom-desktop-windows
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Configure WAVECORE x64
+        run: cmake -S native/wavecore -B build/wavecore -A x64
+
+      - name: Build WAVECORE Release
+        run: cmake --build build/wavecore --config Release --parallel
+
+      - name: Install WAVEROOM web dependencies
+        run: npm install
+
+      - name: Build desktop renderer
+        run: npm run build:desktop
+
+      - name: Install Electron desktop dependencies
+        run: npm install --prefix desktop
+
+      - name: Package Windows x64 installer
+        run: npm --prefix desktop run dist
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: WAVEROOM-Desktop-Windows-x64
+          path: release/*.exe
+          if-no-files-found: error
+          retention-days: 14
