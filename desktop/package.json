@@ -23,7 +23,7 @@
     ],
     "win": {
       "target": [{ "target": "nsis", "arch": ["x64"] }],
-      "artifactName": "WAVEROOM-\${version}-Windows-x64.\${ext}"
+      "artifactName": "WAVEROOM-${version}-Windows-x64.${ext}"
     },
     "nsis": {
       "oneClick": false,
