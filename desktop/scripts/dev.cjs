@@ -30,7 +30,7 @@ process.on('SIGTERM', stop);
     await waitForVite();
     electron = spawn(process.execPath, [electronCli, desktopDir], {
       cwd: desktopDir, stdio: 'inherit',
-      env: { ...process.env, WAVECORE_DEV_SERVER_URL: 'http://127.0.0.1:4173' }
+      env: { ...process.env, WAVECORE_DEV_SERVER_URL: 'http://127.0.0.1:4173/desktop.html' }
     });
     electron.on('exit', code => { stop(); process.exitCode = code || 0; });
   } catch (error) { console.error(error.message); stop(); process.exitCode = 1; }

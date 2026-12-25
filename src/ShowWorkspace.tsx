@@ -141,14 +141,18 @@ export default function ShowWorkspace() {
         await bridge.loadCue(cue.id, cue.filePath, cue.streamFromDisk);
         initialized.current.add(cue.id);
       }
-      await bridge.fadeCue(cue.id, 0, 1, 1500, true);
+      const targetGain = statusById.get(cue.id)?.gain ?? 1;
+      await bridge.fadeCue(cue.id, 0, targetGain, 1500, true);
       setSelectedId(cue.id);
     } catch (error) { setMessage(error instanceof Error ? error.message : 'Не удалось запустить Fade In.'); }
   }
 
   async function fadeOut(cue: ShowCue) {
     if (!bridge || !nativeReady) return;
-    try { await bridge.fadeCue(cue.id, 1, 0, 1500, false); }
+    try {
+      const currentGain = statusById.get(cue.id)?.gain ?? 1;
+      await bridge.fadeCue(cue.id, currentGain, 0, 1500, false);
+    }
     catch (error) { setMessage(error instanceof Error ? error.message : 'Не удалось выполнить Fade Out.'); }
   }
 

@@ -14,6 +14,7 @@ set(MINIAUDIO_ENABLE_WASAPI ON CACHE BOOL "" FORCE)
 FetchContent_Declare(
     miniaudio
     URL https://github.com/mackron/miniaudio/archive/877ea4a7c2601c7b0f2a44e83dfac42e6470fea6.zip
+    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
 )
 FetchContent_MakeAvailable(miniaudio)
 

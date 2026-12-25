@@ -44,6 +44,7 @@ export default function LocalMusicPlayer() {
   const audioRef = useRef<HTMLAudioElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const loadedCues = useRef(new Set<string>());
+  const browserUrls = useRef(new Set<string>());
   const [tracks, setTracks] = useState<LocalTrack[]>(readTracks);
   const [activeId, setActiveId] = useState('');
   const [playing, setPlaying] = useState(false);
@@ -87,7 +88,8 @@ export default function LocalMusicPlayer() {
   }, [tracks]);
 
   useEffect(() => () => {
-    tracks.forEach(track => { if (track.url) URL.revokeObjectURL(track.url); });
+    browserUrls.current.forEach(url => URL.revokeObjectURL(url));
+    browserUrls.current.clear();
   }, []);
 
   useEffect(() => {
@@ -133,6 +135,7 @@ export default function LocalMusicPlayer() {
       size: file.size,
       url: URL.createObjectURL(file)
     }));
+    additions.forEach(track => { if (track.url) browserUrls.current.add(track.url); });
     if (additions.length) {
       setTracks(previous => [...previous, ...additions]);
       setMessage('Добавлено файлов: ' + additions.length + '. Файлы доступны до закрытия вкладки.');
@@ -253,7 +256,10 @@ export default function LocalMusicPlayer() {
       void bridge.unloadCue(track.id).catch(() => undefined);
       loadedCues.current.delete(track.id);
     }
-    if (track.url) URL.revokeObjectURL(track.url);
+    if (track.url) {
+      URL.revokeObjectURL(track.url);
+      browserUrls.current.delete(track.url);
+    }
     if (activeId === track.id) {
       setActiveId('');
       setPlaying(false);
@@ -277,7 +283,7 @@ export default function LocalMusicPlayer() {
           <h2>Моя музыка</h2>
           <p>Файлы с диска, отдельный локальный плеер и собственная очередь воспроизведения.</p>
         </div>
-        <button className="wavePrimaryButton" disabled={busy || (bridge && !nativeReady)} onClick={() => bridge ? void addNativeFiles() : inputRef.current?.click()}>
+        <button className="wavePrimaryButton" disabled={busy || (!!bridge && !nativeReady)} onClick={() => bridge ? void addNativeFiles() : inputRef.current?.click()}>
           <FolderPlus size={16}/> {busy ? 'Добавляем…' : 'Добавить файлы'}
         </button>
         {!bridge && <input ref={inputRef} className="waveHiddenInput" type="file" multiple accept=".wav,.mp3,.flac,audio/*" onChange={addBrowserFiles}/>}
