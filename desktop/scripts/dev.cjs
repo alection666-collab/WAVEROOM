@@ -4,7 +4,7 @@ const desktopDir = path.resolve(__dirname, '..');
 const rootDir = path.resolve(desktopDir, '..');
 const electronCli = path.join(desktopDir, 'node_modules', 'electron', 'cli.js');
 const npmCommand = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-const vite = spawn(npmCommand, ['run', 'dev', '--', '--host', '127.0.0.1', '--port', '4173', '--strictPort'],
+const vite = spawn(npmCommand, ['run', 'dev', '--', '--config', 'vite.config.desktop.ts', '--host', '127.0.0.1', '--port', '4173', '--strictPort'],
   { cwd: rootDir, stdio: 'inherit', shell: process.platform === 'win32' });
 let electron = null;
 let stopping = false;
