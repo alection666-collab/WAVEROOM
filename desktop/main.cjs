@@ -274,9 +274,8 @@ ipcMain.handle('wavecore:getCueStatus', async (_event, id) => {
     durationSeconds: Number(result.durationSeconds) || 0
   };
 });
-ipcMain.handle('wavecore:stopAll', async (_event, cueIds) => {
-  if (!Array.isArray(cueIds) || cueIds.length > 300) throw new Error('Некорректный список Cue для Panic Stop.');
-  for (const id of cueIds) { assertCueId(id); await wavecore.send('STOP ' + id); }
+ipcMain.handle('wavecore:stopAll', async () => {
+  await wavecore.send('STOPALL');
   return true;
 });
 
