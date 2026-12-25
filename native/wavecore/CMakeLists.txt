@@ -13,9 +13,7 @@ set(MINIAUDIO_ENABLE_WASAPI ON CACHE BOOL "" FORCE)
 
 FetchContent_Declare(
     miniaudio
-    GIT_REPOSITORY https://github.com/mackron/miniaudio.git
-    GIT_TAG 877ea4a7c2601c7b0f2a44e83dfac42e6470fea6
-    GIT_SHALLOW FALSE
+    URL https://github.com/mackron/miniaudio/archive/877ea4a7c2601c7b0f2a44e83dfac42e6470fea6.zip
 )
 FetchContent_MakeAvailable(miniaudio)
 
