@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Disc3, FolderOpen, Globe2, Music2 } from 'lucide-react';
 import MusicLibrary, { type DiscoveryTrack } from './MusicLibrary';
 import LocalMusicPlayer from './wavecore/LocalMusicPlayer';
@@ -21,14 +21,25 @@ export default function MusicWorkspace(props: Props) {
     try { return localStorage.getItem('wr-music-workspace-tab') === 'local' ? 'local' : 'online'; }
     catch { return 'online'; }
   });
+  const initialLocalEntryHandled = useRef(false);
 
   useEffect(() => {
     if (props.artistToOpen) setTab('online');
   }, [props.artistToOpen]);
 
+  useEffect(() => {
+    if (!initialLocalEntryHandled.current && tab === 'local' && !props.artistToOpen) {
+      initialLocalEntryHandled.current = true;
+      props.onEnterLocal();
+    }
+  }, [tab, props.artistToOpen, props.onEnterLocal]);
+
   const chooseTab = (next: MusicTab) => {
     if (next === tab) return;
-    if (next === 'local') props.onEnterLocal();
+    if (next === 'local') {
+      initialLocalEntryHandled.current = true;
+      props.onEnterLocal();
+    }
     setTab(next);
     try { localStorage.setItem('wr-music-workspace-tab', next); } catch { /* Private browsing. */ }
   };
