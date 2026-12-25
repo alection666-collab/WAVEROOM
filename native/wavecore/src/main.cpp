@@ -138,12 +138,17 @@ int main() {
             float from = 0.0f;
             float to = 1.0f;
             unsigned int durationMs = 0;
-            input >> id >> from >> to >> durationMs;
+            int startIfStopped = 1;
+            input >> id >> from >> to >> durationMs >> startIfStopped;
             if (!input || id.empty()) {
                 emitError("Expected: FADE <id> <from> <to> <duration-ms>");
                 continue;
             }
-            if (engine.fadeCue(id, from, to, durationMs, true, error)) {
+            if (startIfStopped != 0 && startIfStopped != 1) {
+                emitError("FADE startIfStopped must be 0 or 1", id);
+                continue;
+            }
+            if (engine.fadeCue(id, from, to, durationMs, startIfStopped == 1, error)) {
                 emitOk("cue_fade_started", id);
             } else {
                 emitError(error, id);
