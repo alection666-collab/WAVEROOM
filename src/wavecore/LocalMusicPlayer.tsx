@@ -174,6 +174,11 @@ export default function LocalMusicPlayer() {
         setPlaying(false);
         return;
       }
+      if (activeId === track.id && element.paused && element.currentSrc === track.url) {
+        await element.play();
+        setPlaying(true);
+        return;
+      }
       element.pause();
       element.src = track.url;
       element.load();
